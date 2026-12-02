@@ -108,7 +108,7 @@
 					<span>Cuba Pembayaran Semula &rarr;</span>
 				</a>
 				<a
-					href={`https://wa.me/${(participantData?.customer_service_phone || '+628567892460').replace(/[^0-9]/g, '')}?text=Salam,%20pembayaran%20pendaftaran%20kelas%20saya%20gagal%20(ID:%20${orderId})`}
+					href={`https://wa.me/${(participantData?.customer_service_phone || '+60108102455').replace(/[^0-9]/g, '')}?text=Salam,%20pembayaran%20pendaftaran%20kelas%20saya%20gagal%20(ID:%20${orderId})`}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="btn-support"

@@ -1,6 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { t } from '$lib/i18n.svelte';
+	import { COMPANY, whatsappLink } from '$lib/data/company';
+
+	const policyLinks = [
+		{ href: '/privacy-policy', label: 'Polisi Privasi' },
+		{ href: '/term-of-service', label: 'Terma Perkhidmatan' },
+		{ href: '/refund-policy', label: 'Polisi Bayaran Balik' },
+		{ href: '/shipping-policy', label: 'Polisi Penghantaran & Pemulangan' },
+		{ href: '/detail-of-service', label: 'Butiran Perkhidmatan' }
+	];
 	function scrollToSection(selector: string, e?: Event) {
 		if (e) e.preventDefault();
 		if ($page.url.pathname !== '/') {
@@ -26,8 +35,8 @@
 				</a>
 				<p class="footer-description">{t('footer.description')}</p>
 				<div class="footer-company-details">
-					<span class="company-name">RAED LAB SDN. BHD.</span>
-					<span class="company-reg">202501036581 (1637991-U)</span>
+					<span class="company-name">{COMPANY.name}</span>
+					<span class="company-reg">SSM {COMPANY.registrationNo}</span>
 				</div>
 				<div class="footer-badge">
 					<span>Buatan Malaysia 🇲🇾</span>
@@ -44,6 +53,7 @@
 					<li><a href="/course">{t('nav.course')}</a></li>
 					<li><a href="/tutorials">{t('nav.tutorials')}</a></li>
 					<li><a href="/about">{t('nav.about')}</a></li>
+					<li><a href="/contact">{t('footer.contact')}</a></li>
 					<li><a href="/#testimoni" onclick={(e) => scrollToSection('#testimoni', e)}>{t('nav.testimonials')}</a></li>
 					<li><a href="/#faq" onclick={(e) => scrollToSection('#faq', e)}>{t('nav.faq')}</a></li>
 				</ul>
@@ -53,10 +63,9 @@
 			<div class="footer-col col-legal">
 				<h3 class="footer-title">{t('footer.policies')}</h3>
 				<ul class="footer-nav-vertical">
-					<li><a href="/privacy-policy">Polisi Privasi</a></li>
-					<li><a href="/term-of-service">Terma Perkhidmatan</a></li>
-					<li><a href="/cancelation-policy">Polisi Pembatalan</a></li>
-					<li><a href="/detail-of-service">Butiran Perkhidmatan</a></li>
+					{#each policyLinks as link}
+						<li><a href={link.href}>{link.label}</a></li>
+					{/each}
 				</ul>
 			</div>
 
@@ -69,24 +78,35 @@
 							<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
 							<circle cx="12" cy="10" r="3"/>
 						</svg>
-						<span>Felda Bukit Waha, 81900 Kota Tinggi, Johor</span>
+						<address>
+							{#each COMPANY.addressLines as line}
+								<span class="address-line">{line}</span>
+							{/each}
+						</address>
 					</li>
 					<li>
 						<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
 						</svg>
-						<a href="https://wa.me/628567892460" target="_blank" rel="noopener" class="contact-link">+62 856 789 2460</a>
+						<a href={`tel:${COMPANY.phoneE164}`} class="contact-link">{COMPANY.phoneDisplay}</a>
+					</li>
+					<li>
+						<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<rect x="2" y="4" width="20" height="16" rx="2"/>
+							<path d="m22 7-10 6L2 7"/>
+						</svg>
+						<a href={`mailto:${COMPANY.email}`} class="contact-link">{COMPANY.email}</a>
 					</li>
 					<li>
 						<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<circle cx="12" cy="12" r="10"/>
 							<polyline points="12 6 12 12 16 14"/>
 						</svg>
-						<span>Isnin - Jumaat: 9:00 AM - 6:00 PM</span>
+						<span>Isnin – Jumaat: 9:00 AM – 6:00 PM</span>
 					</li>
 				</ul>
 
-				<a href="https://wa.me/628567892460" target="_blank" rel="noopener" class="wa-btn">
+				<a href={whatsappLink()} target="_blank" rel="noopener" class="wa-btn">
 					<svg class="wa-btn-icon" viewBox="0 0 24 24" fill="currentColor">
 						<path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
 					</svg>
@@ -97,16 +117,13 @@
 
 		<div class="footer-bottom">
 			<div class="footer-copy">
-				&copy; 2025 Wajom by RAED LAB SDN. BHD. Hak Cipta Terpelihara.
+				&copy; {new Date().getFullYear()} Wajom oleh {COMPANY.name} ({COMPANY.registrationNo}). Hak Cipta Terpelihara.
 			</div>
 			<div class="footer-legal">
-				<a href="/privacy-policy">Polisi Privasi</a>
-				<span class="sep">•</span>
-				<a href="/term-of-service">Terma Perkhidmatan</a>
-				<span class="sep">•</span>
-				<a href="/cancelation-policy">Polisi Pembatalan</a>
-				<span class="sep">•</span>
-				<a href="/detail-of-service">Butiran Perkhidmatan</a>
+				{#each policyLinks as link, i}
+					{#if i > 0}<span class="sep">•</span>{/if}
+					<a href={link.href}>{link.label}</a>
+				{/each}
 			</div>
 		</div>
 	</div>
@@ -274,6 +291,14 @@
 		color: var(--emerald-2);
 		flex-shrink: 0;
 		margin-top: 2px;
+	}
+
+	.footer-contact-info address {
+		font-style: normal;
+	}
+
+	.address-line {
+		display: block;
 	}
 
 	.contact-link {

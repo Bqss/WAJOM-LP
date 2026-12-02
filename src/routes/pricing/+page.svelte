@@ -398,7 +398,8 @@
 			</div>
 			<h3>{copy('Jaminan 30-Hari Pulangan Wang 100%', '30-Day 100% Money-Back Guarantee')}</h3>
 			<p>
-				{copy('Kami komited memastikan Wajom! memberikan nilai sebenar untuk perniagaan anda. Jika anda merasa sistem ini tidak membantu dalam masa 30 hari, hubungi kami untuk pemulangan wang penuh tanpa syarat.', 'We are committed to delivering real value for your business. If Wajom does not help within 30 days, contact us for a full refund with no conditions.')}
+				{copy('Kami komited memastikan Wajom! memberikan nilai sebenar untuk perniagaan anda. Jika anda merasa sistem ini tidak membantu dalam masa 30 hari, hubungi kami untuk pemulangan wang penuh pelan langganan anda tanpa perlu memberi sebab.', 'We are committed to delivering real value for your business. If Wajom does not help within 30 days, contact us for a full refund of your plan, no reason needed.')}
+				<a class="g-policy-link" href="/refund-policy">{copy('Baca Polisi Bayaran Balik', 'Read the Refund Policy')} →</a>
 			</p>
 		</div>
 	</div>
@@ -1100,6 +1101,19 @@
 		color: var(--ink-2);
 		line-height: 1.6;
 		margin: 0;
+	}
+
+	.g-policy-link {
+		display: inline-block;
+		margin-left: 6px;
+		color: var(--emerald-2);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.g-policy-link:hover {
+		text-decoration: underline;
 	}
 
 	/* Responsive Breakdown */

@@ -1,6 +1,6 @@
 # Wajom
 
-> Wajom adalah platform automasi WhatsApp yang direka khas untuk top leader dalam industri MLM, hartanah, insurans, dan emas di Malaysia. Dibangunkan oleh RAED LAB SDN. BHD.
+> Wajom adalah platform automasi WhatsApp yang direka khas untuk top leader dalam industri MLM, hartanah, insurans, dan emas di Malaysia. Dibangunkan oleh RAEDLAB ENTERPRISE.
 
 Wajom membantu leader mengautomasikan outreach, customer service, duplikasi pasukan, dan prospect tracking — supaya mereka boleh fokus memimpin, bukan menjadi admin.
 
@@ -29,12 +29,16 @@ Wajom membantu leader mengautomasikan outreach, customer service, duplikasi pasu
 
 - [Dasar Privasi](https://wajom.co/privacy-policy): Polisi perlindungan data peribadi di bawah APDP 2010 (PDPA) Malaysia.
 - [Terma Perkhidmatan](https://wajom.co/term-of-service): Tanggungjawab pengguna, larangan spam, terma pembayaran melalui CHIP Gateway, dan penafian liabiliti anti-ban WhatsApp.
-- [Polisi Pembatalan](https://wajom.co/cancelation-policy): Jaminan wang dikembalikan 100% dalam 30 hari, proses pulangan wang, dan pilihan pembatalan langganan.
+- [Polisi Bayaran Balik & Pembatalan](https://wajom.co/refund-policy): Jaminan wang dikembalikan 30 hari untuk pelan langganan, terma AI Token dan yuran kelas, cara memohon bayaran balik, dan langganan tanpa caj automatik.
+- [Polisi Penghantaran & Pemulangan](https://wajom.co/shipping-policy): Produk digital sahaja (tiada penghantaran fizikal), cara dan tempoh pengaktifan pelan, AI Token dan kelas.
+- [Hubungi Kami](https://wajom.co/contact): Nombor telefon/WhatsApp, e-mel, alamat perniagaan dan waktu operasi.
 
 ## Maklumat Syarikat
 
-- **Syarikat**: RAED LAB SDN. BHD.
-- **Lokasi**: Malaysia
+- **Syarikat**: RAEDLAB ENTERPRISE (SSM 202603126661 / CT0164271-U)
+- **Alamat**: No 1 & 4, Blok C, Kedai Gugusan Felda Bukit Waha, 81900 Kota Tinggi, Johor, Malaysia
+- **Telefon / WhatsApp**: +60 10-810 2455
+- **E-mel**: support@wajom.co
 - **Platform**: WhatsApp Automation
 - **Industri Sasaran**: MLM, Hartanah, Insurans, Emas
 - **Bahasa**: Bahasa Malaysia (utama), Bahasa Inggeris

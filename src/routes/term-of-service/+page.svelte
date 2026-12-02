@@ -1,10 +1,12 @@
 <script lang="ts">
 	import SEO from '$lib/components/SEO.svelte';
+	import CompanyDetails from '$lib/components/CompanyDetails.svelte';
+	import { COMPANY, LEGAL_LAST_UPDATED } from '$lib/data/company';
 </script>
 
 <SEO
 	title="Terma & Syarat Perkhidmatan — Wajom!"
-	description="Terma dan syarat perkhidmatan rasmi pengunaan platform automasi WhatsApp Wajom di Malaysia."
+	description="Terma dan syarat perkhidmatan rasmi penggunaan platform automasi WhatsApp Wajom di Malaysia."
 	keywords="terma syarat wajom, terms of service wajom, syarat penggunaan wajom, terma perkhidmatan"
 	canonical="https://wajom.co/term-of-service"
 	ogImage="https://wajom.co/logo.png"
@@ -15,9 +17,7 @@
 	<section class="policy-hero">
 		<span class="badge-tag">Dokumen Undang-Undang</span>
 		<h1>Terma Perkhidmatan Wajom</h1>
-		<p class="meta">
-			Kemaskini Terakhir: 1 Januari 2025 · Syarat Penggunaan Platform &amp; Langganan
-		</p>
+		<p class="meta">Kemaskini Terakhir: {LEGAL_LAST_UPDATED} · Syarat Penggunaan Platform &amp; Langganan</p>
 	</section>
 
 	<hr class="rule" />
@@ -26,48 +26,75 @@
 		<div class="legal-card">
 			<h2>1. Penerimaan Terma</h2>
 			<p>
-				Dengan mengakses atau menggunakan platform Wajom, anda bersetuju untuk terikat secara sah
-				dengan Terma Perkhidmatan ini. Jika anda tidak bersetuju dengan mana-mana terma, anda
-				diminta untuk tidak menggunakan perkhidmatan ini.
+				Wajom dikendalikan oleh {COMPANY.name} ({COMPANY.registrationNo}). Dengan mengakses atau
+				menggunakan wajom.co, portal.wajom.co atau mana-mana perkhidmatan Wajom, anda bersetuju untuk
+				terikat dengan Terma Perkhidmatan ini. Jika anda tidak bersetuju, sila jangan gunakan
+				perkhidmatan ini.
 			</p>
 		</div>
 
 		<div class="legal-card">
 			<h2>2. Akaun Pengguna &amp; Tanggungjawab</h2>
 			<p>
-				Pengguna bertanggungjawab sepenuhnya untuk menjaga kerahsiaan maklumat akaun (termasuk
-				kata laluan dan peranti WhatsApp yang dihubungkan). Segala aktiviti yang berlaku di bawah
-				akaun anda adalah tanggungjawab anda secara mutlak.
+				Anda bertanggungjawab menjaga kerahsiaan maklumat akaun, termasuk kata laluan dan peranti
+				WhatsApp yang dihubungkan. Segala aktiviti di bawah akaun anda adalah tanggungjawab anda.
+				Maklumat yang anda berikan semasa pendaftaran mestilah tepat dan terkini.
 			</p>
 		</div>
 
 		<div class="legal-card">
-			<h2>3. Penggunaan Yang Dibangkitkan &amp; Larangan Spam</h2>
+			<h2>3. Penggunaan Yang Dibenarkan &amp; Larangan Spam</h2>
 			<p>
-				Wajom menyediakan alat automasi untuk komunikasi sah dan pemasaran berkualiti. Pengguna <strong
-					>DILARANG SAMA SEKALI</strong
-				> menggunakan Wajom untuk menghantar mesej spam yang mengganggu, promosi haram, kandungan
-				berunsur penipuan, atau pelanggaran Dasar WhatsApp Business. Pelanggaran terma ini akan
-				mengakibatkan pembekuan akaun serta-merta tanpa sebarang bayaran balik.
+				Wajom menyediakan alat automasi untuk komunikasi dan pemasaran yang sah. Pengguna
+				<strong>dilarang sama sekali</strong> menggunakan Wajom untuk menghantar spam, promosi haram,
+				kandungan penipuan, atau apa-apa yang melanggar Dasar WhatsApp Business dan undang-undang
+				Malaysia. Pelanggaran terma ini boleh menyebabkan akaun digantung atau ditamatkan serta-merta
+				tanpa bayaran balik.
 			</p>
 		</div>
 
 		<div class="legal-card">
-			<h2>4. Langganan, Pembayaran &amp; Kredit AI</h2>
+			<h2>4. Harga, Pembayaran &amp; AI Token</h2>
+			<ul>
+				<li>Semua harga dinyatakan dalam Ringgit Malaysia (RM) dan dibayar melalui CHIP Payment Gateway.</li>
+				<li>
+					Pelan langganan dibayar secara pendahuluan bagi setiap tempoh (bulanan atau tahunan) dan
+					tidak diperbaharui atau dicaj secara automatik.
+				</li>
+				<li>
+					AI Token terikat dengan akaun yang didaftarkan dan tidak boleh dipindah milik kepada pihak
+					ketiga melainkan dibenarkan secara bertulis oleh pentadbir Wajom.
+				</li>
+				<li>
+					Bayaran balik dan pembatalan tertakluk kepada
+					<a href="/refund-policy">Polisi Bayaran Balik &amp; Pembatalan</a>, manakala penghantaran
+					produk digital tertakluk kepada <a href="/shipping-policy">Polisi Penghantaran &amp; Pemulangan</a>.
+				</li>
+			</ul>
+		</div>
+
+		<div class="legal-card">
+			<h2>5. Penafian Liabiliti</h2>
 			<p>
-				Segala pembayaran pakej atau Masterclass diuruskan melalui CHIP Payment Gateway. Kredit AI
-				Tokens yang diberikan adalah terikat dengan akaun terdaftar dan tidak boleh dipindah milik
-				kepada pihak ketiga melainkan dimaklumkan secara sah oleh pentadbir Wajom.
+				Wajom tidak bertanggungjawab ke atas sekatan akaun WhatsApp (ban/block) yang berpunca daripada
+				penyalahgunaan atau pelanggaran polisi WhatsApp oleh pengguna.
 			</p>
 		</div>
 
 		<div class="legal-card">
-			<h2>5. Penafian Liabiliti &amp; Perubahan Terma</h2>
+			<h2>6. Undang-Undang Yang Terpakai &amp; Perubahan Terma</h2>
 			<p>
-				Wajom tidak bertanggungjawab ke atas sebarang sekatan akaun WhatsApp (ban/block) yang
-				berpunca daripada penyalahgunaan atau pelanggaran polisi WhatsApp oleh pengguna. Kami berhak
-				mengubah terma ini pada bila-bila masa dengan memberikan makluman di laman web rasmi.
+				Terma ini ditadbir oleh undang-undang Malaysia. Kami boleh mengemaskini terma ini dari semasa
+				ke semasa; versi terkini sentiasa dipaparkan di halaman ini bersama tarikh kemaskini.
 			</p>
 		</div>
+
+		<CompanyDetails />
 	</section>
 </main>
+
+<style>
+	.legal-card a {
+		color: var(--emerald-2);
+	}
+</style>

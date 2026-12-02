@@ -4,7 +4,7 @@
   <!-- Privacy Policy -->
   <url>
     <loc>https://wajom.co/privacy-policy</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -12,17 +12,33 @@
   <!-- Terms of Service -->
   <url>
     <loc>https://wajom.co/term-of-service</loc>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
 
-  <!-- Cancellation Policy -->
+  <!-- Refund & Cancellation Policy -->
   <url>
-    <loc>https://wajom.co/cancelation-policy</loc>
-    <lastmod>2026-08-08</lastmod>
+    <loc>https://wajom.co/refund-policy</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+
+  <!-- Shipping & Return Policy -->
+  <url>
+    <loc>https://wajom.co/shipping-policy</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- Contact -->
+  <url>
+    <loc>https://wajom.co/contact</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
   </url>
 
 </urlset>

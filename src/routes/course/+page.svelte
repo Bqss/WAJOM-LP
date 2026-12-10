@@ -1,305 +1,114 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import SEO from '$lib/components/SEO.svelte';
+	import DayStory from '$lib/components/course/DayStory.svelte';
+	import Gallery from '$lib/components/course/Gallery.svelte';
+	import HeroChat from '$lib/components/course/HeroChat.svelte';
+	import Offer from '$lib/components/course/Offer.svelte';
+	import SystemDay from '$lib/components/course/SystemDay.svelte';
+	import { copy, say } from '$lib/components/course/copy';
 	import { ACTIVE_COURSE } from '$lib/data/course';
-	import { locale, t } from '$lib/i18n.svelte';
-	import { scramble } from '$lib/motion';
 
-	// Lowercase-leaning set for the proportional headline (no wide m/w/M/W/@).
-	const HEADLINE_GLYPHS = 'abcdefghijklnopqrstuvxyz0123456789/_-+*<>';
-
-	function copy(ms: string, en: string): string {
-		return locale.current === 'en' ? en : ms;
-	}
-
-	const scenes = [
-		{
-			when: ['Setiap pagi, 7:30', 'Every morning, 7:30'],
-			start: ['Peringatan yang sama, anda copy-paste ke lima group jemaah satu per satu.', 'You copy and paste the same reminder into five pilgrim groups, one at a time.'],
-			end: ['Satu group tertinggal, dan petang nanti jemaah dalam group itu bertanya soalan yang sama berulang kali.', 'One group gets missed, and by the afternoon its pilgrims are asking the same question again and again.']
-		},
-		{
-			when: ['Selasa, 11:42 malam', 'Tuesday, 11:42 pm'],
-			start: ['Prospek tanya harga pakej Mac. Anda balas esok pagi.', 'A prospect asks about the March package price. You reply the next morning.'],
-			end: ['Dua tanda biru, tapi tiada balasan sampai sekarang.', 'Two blue ticks, but still no reply.']
-		},
-		{
-			when: ['Khamis, 9:10 pagi', 'Thursday, 9:10 am'],
-			start: ['“Boleh saya semak lesen agensi dulu?”', '“Can I check your agency licence first?”'],
-			end: ['Anda jawab sambil melayan lima chat lain, dan terlupa hantar cara semaknya.', 'You reply while handling five other chats, and forget to send the instructions.']
-		},
-		{
-			when: ['Setiap minggu', 'Every week'],
-			start: ['“Visa boleh mohon sendiri di Nusuk, kan?”', '“I can apply for my own visa through Nusuk, right?”'],
-			end: ['Anda tahu nilai agensi anda lebih daripada visa. Masalahnya, siapa ada masa nak terangkan kepada setiap orang?', 'You know your agency offers more than a visa. But who has time to explain that to every person?']
-		},
-		{
-			when: ['Hujung bulan', 'At the end of the month'],
-			start: ['Hotel Makkah dah dibayar. Seat masih kosong.', 'The Makkah hotel is paid for. Seats are still empty.'],
-			end: ['Prospek yang tanya minggu lepas belum disapa semula, dan anda tak ingat siapa.', 'Last week’s enquiries have not been followed up, and you cannot remember who they were.']
-		},
-		{
-			when: ['Hari flight dibatalkan', 'When a flight is cancelled'],
-			start: ['40 jemaah WhatsApp serentak.', '40 pilgrims message you on WhatsApp at once.'],
-			end: ['Admin anda cuma seorang, dan setiap minit tanpa jawapan menambah panik.', 'You have just one admin, and every minute without an answer adds to the panic.']
-		}
+	const doubts = [
+		[['“Sah ke?”', '“Legit?”'], ['Dia mahu tahu perniagaan anda wujud dan boleh dipercayai.', 'They want to know your business is real and trustworthy.']],
+		[['“Ada bukti?”', '“Proof?”'], ['Dia cari cerita pelanggan sebenar, bukan sekadar janji.', 'They look for stories from real customers, not just promises.']],
+		[['“Kalau ada masalah?”', '“What if it goes wrong?”'], ['Dia mahu tahu siapa akan bantu selepas dia bayar.', 'They want to know who will help after they pay.']]
 	] as const;
 
-	const modules = [
-		{
-			title: ['Smart Campaign: mesej harian ke group WhatsApp', 'Smart Campaign: daily messages to WhatsApp groups'],
-			description: ['Setting jadual sekali, dan peringatan, info trip atau tazkirah masuk ke group jemaah setiap hari. Anda tak perlu lagi copy-paste ke setiap group.', 'Set the schedule once, and reminders, trip updates or a short reflection reach your pilgrim groups every day. No more copying and pasting into every group.']
-		},
-		{
-			title: ['Konsep AI automation', 'AI automation concepts'],
-			description: ['Faham kerja mana yang AI boleh uruskan untuk anda, dan bahagian mana yang tetap memerlukan sentuhan anda.', 'Understand which tasks AI can handle for you, and which still need your personal attention.']
-		},
-		{
-			title: ['Cara Agent AI menjawab prospek', 'How Agent AI answers prospects'],
-			description: ['Lihat bagaimana soalan lazim bakal jemaah dijawab dalam minit, termasuk di luar waktu pejabat.', 'See how common questions from prospective pilgrims are answered within minutes, including outside office hours.']
-		},
-		{
-			title: ['Follow-up automation', 'Follow-up automation'],
-			description: ['Prospek yang senyap disapa semula secara konsisten. Anda tak perlu lagi ingat siapa yang perlu dihubungi hari ini.', 'Quiet prospects receive consistent follow-ups. You no longer have to remember who needs to be contacted today.']
-		},
-		{
-			title: ['Human handover', 'Human handover'],
-			description: ['Bila prospek sudah sedia bertanya tentang deposit, perbualan diserahkan kepada anda atau staf anda.', 'When a prospect is ready to ask about a deposit, the conversation is handed to you or your staff.']
-		},
-		{
-			title: ['AI untuk sales team', 'AI for your sales team'],
-			description: ['Staf anda bekerja dengan aliran yang sama, jadi setiap bakal jemaah menerima jawapan yang seragam.', 'Your staff follow the same workflow, so every prospective pilgrim receives consistent answers.']
-		}
-	] as const;
-
-	const followUpSteps = [
-		{
-			day: 'H0',
-			title: ['Balas dalam minit, tanya tarikh dan bilangan jemaah', 'Reply within minutes, ask for dates and the number of pilgrims'],
-			description: ['Menjawab: “Agensi ni aktif ke?”', 'Answers: “Is this agency active?”']
-		},
-		{
-			day: 'H+1',
-			title: ['Nombor lesen MOTAC dan cara semak sendiri', 'MOTAC licence number and how to check it independently'],
-			description: ['Menjawab: “Agensi ni sah ke?”', 'Answers: “Is this agency legitimate?”']
-		},
-		{
-			day: 'H+2',
-			title: ['Cerita jemaah musim lepas', 'Stories from last season’s pilgrims'],
-			description: ['Menjawab: “Ada orang betul pernah pergi?”', 'Answers: “Have real people travelled with them?”']
-		},
-		{
-			day: 'H+3',
-			title: ['Hotel, jarak ke Masjidil Haram, itinerari', 'Hotels, distance to Masjid al-Haram and the itinerary'],
-			description: ['Menjawab: “Pakej ni betul-betul wujud?”', 'Answers: “Does this package really exist?”']
-		},
-		{
-			day: 'H+5',
-			title: ['Apa yang berlaku jika flight dibatalkan', 'What happens if a flight is cancelled'],
-			description: ['Menjawab: “Kalau ada masalah, saya tersangkut?”', 'Answers: “Will I be stranded if something goes wrong?”']
-		},
-		{
-			day: 'H+7',
-			title: ['Soalan lembut tentang tarikh, lalu diserahkan kepada staf', 'A gentle question about dates, then a handover to your staff'],
-			description: ['Jualan ditutup oleh manusia, bukan oleh mesin.', 'People close the sale, not machines.']
-		}
+	const followUp = [
+		['H0', ['Balas dalam minit, tanya apa yang dia perlukan', 'Reply within minutes, ask what they need'], ['“Perniagaan ni aktif ke?”', '“Is this business active?”']],
+		['H+1', ['Nombor pendaftaran perniagaan dan cara semak sendiri', 'Your registration number and how to check it independently'], ['“Perniagaan ni sah ke?”', '“Is this business legitimate?”']],
+		['H+2', ['Cerita pelanggan sebelum ini', 'Stories from past customers'], ['“Ada orang betul pernah beli?”', '“Have real people bought from them?”']],
+		['H+3', ['Butiran, gambar sebenar dan apa yang dia dapat', 'Details, real photos and exactly what they get'], ['“Tawaran ni betul-betul wujud?”', '“Does this offer really exist?”']],
+		['H+5', ['Apa yang berlaku jika ada masalah', 'What happens if something goes wrong'], ['“Kalau ada masalah, siapa yang tolong?”', '“Who will help me if something goes wrong?”']],
+		['H+7', ['Soalan lembut tentang tarikh, lalu diserahkan kepada staf', 'A gentle question about dates, then a handover to your staff'], ['Jualan ditutup oleh manusia, bukan mesin.', 'People close the sale, not machines.']]
 	] as const;
 
 	const campaignSteps = [
-		{
-			when: ['Jeda · 10 minit', 'Delay · 10 minutes'],
-			description: ['Ucapan terima kasih kepada [name], berserta senarai dokumen yang perlu disediakan.', 'A thank-you message to [name], along with the list of documents to prepare.']
-		},
-		{
-			when: ['Tarikh tepat', 'Exact date'],
-			description: ['Peringatan tarikh, masa dan tempat taklimat kursus umrah.', 'A reminder of the date, time and venue for the umrah briefing.']
-		},
-		{
-			when: ['Tarikh tepat', 'Exact date'],
-			description: ['Itinerari penuh dalam PDF, dilampirkan terus dalam mesej.', 'The complete itinerary in a PDF, attached directly to the message.']
-		},
-		{
-			when: ['Tarikh tepat', 'Exact date'],
-			description: ['Peringatan H-1 sebelum berlepas, dengan masa dan lokasi yang perlu jemaah hadir.', 'A reminder the day before departure, with the time and location where pilgrims need to arrive.']
-		}
+		[['Jeda · 10 minit', 'Delay · 10 minutes'], ['Terima kasih, [name]! Ini senarai yang perlu disediakan.', 'Thank you, [name]! Here is what to prepare.']],
+		[['Tarikh tepat', 'Exact date'], ['Peringatan tarikh, masa dan tempat kelas atau temujanji.', 'A reminder of the date, time and venue of the class or appointment.']],
+		[['Tarikh tepat', 'Exact date'], ['Jadual penuh dalam PDF, dilampirkan terus dalam mesej.', 'The full schedule as a PDF, attached to the message.']],
+		[['Tarikh tepat', 'Exact date'], ['Peringatan sehari sebelum: pukul berapa dan di mana.', 'A reminder the day before: what time and where.']]
 	] as const;
 
-	const campaignFeatures = [
-		{
-			title: ['Mesej harian yang berulang sendiri', 'Daily messages that repeat on their own'],
-			description: ['Anda tak perlu ingat untuk hantar setiap pagi. Masa tetap menghantar pada slot harian seterusnya, dan mod Loop selamanya bermula semula dari langkah 1 selepas langkah terakhir, jadi peringatan harian ke group jemaah terus berjalan. Tarikh tepat tidak boleh digunakan dalam mod Loop.', 'You no longer have to remember to send every morning. Fixed time sends at the next daily slot, and Loop forever mode restarts from step 1 after the last step, so daily reminders to your pilgrim groups keep running. Exact date cannot be used in Loop mode.']
-		},
-		{
-			title: ['3 jenis waktu hantar', '3 types of sending schedule'],
-			description: ['Jeda (tunggu beberapa minit, jam, hari atau minggu), Masa tetap (slot seterusnya mengikut jam, hari, minggu atau bulan) dan Tarikh tepat (satu tarikh dan masa).', 'Delay (wait a number of minutes, hours, days or weeks), Fixed time (the next hourly, daily, weekly or monthly slot) and Exact date (one specific date and time).']
-		},
-		{
-			title: ['Mesej peribadi dengan lampiran', 'Personalised messages with attachments'],
-			description: ['Panggil setiap jemaah dengan [name], lampirkan PDF, gambar atau video, dan semak dahulu dengan Pratonton sebelum dihantar.', 'Address each pilgrim with [name], attach PDFs, images or videos, and check the message in Preview before sending.']
-		},
-		{
-			title: ['Jemaah baharu terus ikut jadual', 'New pilgrims join the schedule automatically'],
-			description: ['Apabila kempen Aktif, semua kenalan dalam senarai didaftarkan secara automatik, termasuk kenalan baharu yang masuk kemudian (contohnya dari import CSV atau borang). Mahu daftarkan kenalan sedia ada dengan segera? Guna Daftarkan kontak semasa.', 'When a campaign is Active, all contacts in the list are enrolled automatically, including contacts added later, for example through a CSV import or a form. Want to enrol existing contacts immediately? Use Enrol current contacts.']
-		},
-		{
-			title: ['Jejak setiap mesej', 'Track every message'],
-			description: ['Lihat status Dihantar, Tertunda atau Gagal, serta Sampai ke peranti dan Dibaca bagi setiap jemaah.', 'View Sent, Pending or Failed status, as well as Delivered to device and Read receipts for each pilgrim.']
-		},
-		{
-			title: ['Had kelajuan yang terkawal', 'Controlled sending speed'],
-			description: ['Tetapkan Maks mesej seminit dan Jeda antara kontak (saat) supaya mesej tidak keluar serentak.', 'Set Max messages per minute and Delay between contacts (seconds) so messages are not sent all at once.']
-		},
-		{
-			title: ['Sehingga 50 langkah', 'Up to 50 steps'],
-			description: ['Setiap kempen boleh ada sehingga 50 langkah, dan setiap langkah boleh mengandungi sehingga 10 mesej.', 'Each campaign can have up to 50 steps, and each step can contain up to 10 messages.']
-		}
+	const features = [
+		[['Mesej harian yang berulang sendiri', 'Daily messages that repeat on their own'], ['Anda tak perlu ingat hantar setiap pagi. Masa tetap menghantar pada slot harian seterusnya, dan mod Loop selamanya bermula semula dari langkah 1 selepas langkah terakhir. Tarikh tepat tidak boleh digunakan dalam mod Loop.', 'No need to remember to send every morning. Fixed time sends at the next daily slot, and Loop forever restarts from step 1 after the last step. Exact date cannot be used in Loop mode.']],
+		[['Hantar ikut masa yang anda mahu', 'Send exactly when you want'], ['3 jenis: Jeda (tunggu beberapa minit, jam, hari atau minggu), Masa tetap (slot seterusnya mengikut jam, hari, minggu atau bulan) dan Tarikh tepat (satu tarikh dan masa).', '3 types: Delay (wait minutes, hours, days or weeks), Fixed time (the next hourly, daily, weekly or monthly slot) and Exact date (one specific date and time).']],
+		[['Setiap pelanggan rasa diingati', 'Every customer feels remembered'], ['Panggil dengan [name], lampirkan PDF, gambar atau video, dan semak dengan Pratonton sebelum dihantar.', 'Address them by [name], attach PDFs, images or videos, and check with Preview before sending.']],
+		[['Pelanggan baharu tak tertinggal', 'New customers are not left out'], ['Apabila kempen Aktif, semua kenalan dalam senarai didaftarkan automatik, termasuk yang masuk kemudian (contohnya dari import CSV atau borang). Mahu daftarkan kenalan sedia ada dengan segera? Guna Daftarkan kontak semasa.', 'When a campaign is Active, all contacts in the list are enrolled automatically, including those added later (for example by CSV import or a form). To enrol existing contacts immediately, use Enrol current contacts.']],
+		[['Anda tahu mesej sampai atau tidak', 'You know whether messages arrived'], ['Lihat status Dihantar, Tertunda atau Gagal, serta Sampai ke peranti dan Dibaca bagi setiap kenalan.', 'See Sent, Pending or Failed, plus Delivered to device and Read for each contact.']],
+		[['Mesej tak keluar serentak', 'Messages do not all go out at once'], ['Tetapkan Maks mesej seminit dan Jeda antara kontak (saat).', 'Set Max messages per minute and Delay between contacts (seconds).']],
+		[['Cukup ruang untuk urutan panjang', 'Room for long sequences'], ['Sehingga 50 langkah setiap kempen, dan setiap langkah boleh mengandungi sehingga 10 mesej.', 'Up to 50 steps per campaign, with up to 10 messages in each step.']]
+	] as const;
+
+	const modules = [
+		[['Mesej group jalan sendiri', 'Group messages that run themselves'], ['Smart Campaign: setting jadual sekali, dan peringatan, update tempahan atau pengumuman masuk ke group setiap hari.', 'Smart Campaign: set the schedule once, and reminders, booking updates or announcements reach your groups daily.']],
+		[['Tahu apa boleh dilepaskan', 'Know what you can let go of'], ['Konsep AI automation: kerja mana AI boleh uruskan, dan mana yang tetap perlukan sentuhan anda.', 'AI automation concepts: what AI can handle, and what still needs your personal touch.']],
+		[['Prospek tak tunggu sampai esok', 'Prospects do not wait until tomorrow'], ['Cara Agent AI menjawab soalan lazim dalam minit, termasuk di luar waktu pejabat.', 'How Agent AI answers common questions within minutes, including after office hours.']],
+		[['Tak perlu ingat siapa nak dihubungi', 'No more remembering who to contact'], ['Follow-up automation: prospek yang senyap disapa semula secara konsisten.', 'Follow-up automation: quiet prospects receive consistent follow-ups.']],
+		[['Anda masuk bila dia dah sedia', 'You step in when they are ready'], ['Human handover: bila prospek tanya tentang deposit, perbualan diserahkan kepada anda atau staf.', 'Human handover: when a prospect asks about a deposit, the chat passes to you or your staff.']],
+		[['Staf jawab dengan cara sama', 'Staff answer the same way'], ['AI untuk sales team: satu aliran, jadi setiap bakal pelanggan terima jawapan yang seragam.', 'AI for your sales team: one workflow, so every potential customer receives consistent answers.']]
 	] as const;
 
 	const suitableFor = [
-		['Pemilik agensi Umrah & Travel yang masih menjawab WhatsApp prospek sendiri', 'Umrah & Travel agency owners who still answer prospects on WhatsApp themselves'],
-		['Mutawif yang menguruskan beberapa group jemaah dan penat menghantar peringatan yang sama setiap hari', 'Mutawif who manage several pilgrim groups and are tired of sending the same reminders every day'],
-		['Team marketing agensi Umrah & Travel yang perlu hantar content harian ke group prospek dan jemaah', 'Umrah & Travel marketing teams who need to send daily content to prospect and pilgrim groups'],
-		['Agensi kecil atau sederhana yang adminnya sedikit, tetapi enquiry melimpah bila musim puncak', 'Small or medium agencies with limited admin staff and enquiries that surge during peak season'],
-		['Anda yang mahu faham AI automation dahulu sebelum melabur dalam sebarang sistem', 'Those who want to understand AI automation before investing in a system'],
-		['Anda yang mahu staf menjawab bakal jemaah dengan cara yang seragam', 'Those who want staff to answer prospective pilgrims consistently']
+		['Anda pemilik perniagaan, seller atau penyedia servis yang masih balas WhatsApp prospek sendiri', 'You own a business, sell or provide a service, and still answer prospects on WhatsApp yourself'],
+		['Anda admin group atau komuniti yang penat hantar peringatan sama setiap hari', 'You run groups or a community and are tired of sending the same reminders daily'],
+		['Team marketing anda perlu hantar content harian ke group prospek dan pelanggan', 'Your marketing team sends daily content to prospect and customer groups'],
+		['Admin anda sedikit, tetapi enquiry melimpah bila musim puncak', 'You have few admins, and enquiries surge in peak season'],
+		['Anda nak faham AI automation dulu sebelum melabur dalam sebarang sistem', 'You want to understand AI automation before investing in any system'],
+		['Anda nak staf menjawab bakal pelanggan dengan cara yang seragam', 'You want staff to answer potential customers consistently']
 	] as const;
 
 	const lessSuitableFor = [
-		['Anda mencari servis siap pasang tanpa mahu belajar. Ini kelas, bukan servis setup.', 'You want a done-for-you service without learning. This is a class, not a setup service.'],
-		['Anda belum menggunakan WhatsApp untuk berhubung dengan prospek atau jemaah.', 'You do not yet use WhatsApp to communicate with prospects or pilgrims.']
-	] as const;
-
-	const included = [
-		['Kelas live, online melalui Zoom, boleh bertanya terus', 'A live class, online via Zoom, with the opportunity to ask questions directly'],
-		['Bonus: 1.5 juta Token AI supaya Agent AI anda boleh terus mula bekerja', 'Bonus: 1.5 million AI tokens so your Agent AI can start working right away'],
-		['Bonus: rakaman kelas untuk ulang belajar', 'Bonus: the class recording so you can revisit the lessons'],
-		['Sesi khusus agensi umrah: urutan Yakin Sebelum Transfer', 'A session specifically for umrah agencies: the Confidence Before Payment sequence']
+		['Anda mahu servis siap pasang tanpa belajar. Ini kelas, bukan servis setup.', 'You want it done for you without learning. This is a class, not a setup service.'],
+		['Anda belum guna WhatsApp untuk berhubung dengan prospek atau pelanggan.', 'You do not yet use WhatsApp with prospects or customers.']
 	] as const;
 
 	const faqs = [
-		{
-			question: ['Saya perlu melanggan Wajom dulu ke?', 'Do I need a Wajom subscription first?'],
-			answer: ['Tidak. Kelas ini ialah langkah pertama untuk anda faham cara Smart Campaign dan Agent AI berfungsi sebelum melaksanakan apa-apa. Ia tidak menggantikan sistem Wajom, dan anda tidak perlu melanggan untuk menyertainya.', 'No. The class is a first step towards understanding how Smart Campaign and Agent AI work before implementing anything. It does not replace the Wajom system, and you do not need a subscription to attend.']
-		},
-		{
-			question: ['Kalau saya tak dapat hadir secara live?', 'What if I cannot attend live?'],
-			answer: ['Anda mendapat rakaman kelas sebagai bonus, jadi anda boleh ulang belajar bila-bila masa yang sesuai dengan jadual anda.', 'You receive the class recording as a bonus, so you can revisit the lessons whenever it suits your schedule.']
-		},
-		{
-			question: ['Apa itu 1.5 juta Token AI?', 'What are the 1.5 million AI tokens?'],
-			answer: ['Token ialah “tenaga” yang Agent AI gunakan untuk bekerja, contohnya untuk menjawab dan follow-up prospek. Setiap peserta kelas mendapat bonus 1.5 juta Token AI supaya Agent AI anda boleh terus mula bekerja.', 'Tokens are the “energy” Agent AI uses to work, for example to answer and follow up with prospects. Every class participant receives a bonus of 1.5 million AI tokens so your Agent AI can start working right away.']
-		},
-		{
-			question: ['Adakah Wajom akan setup sistem untuk agensi saya?', 'Will Wajom set up the system for my agency?'],
-			answer: ['Ini kelas, bukan servis setup. Anda belajar setting Smart Campaign dan Agent AI untuk agensi anda sendiri, termasuk mesej harian ke group WhatsApp dan urutan Yakin Sebelum Transfer dalam sesi khusus umrah.', 'This is a class, not a setup service. You learn to set up Smart Campaign and Agent AI for your own agency, including daily messages to WhatsApp groups and the Confidence Before Payment sequence in the umrah-specific session.']
-		},
-		{
-			question: ['Agensi saya kecil. Masih berbaloi?', 'My agency is small. Is it still worthwhile?'],
-			answer: ['Agensi yang adminnya sedikit paling terasa beban follow-up manual dan mesej harian ke group jemaah. Kelas ini membantu anda faham bagaimana Smart Campaign menghantar mesej ikut jadual dan Agent AI menjawab prospek, lalu menyerahkan yang sudah sedia kepada anda, supaya masa anda tertumpu pada jemaah yang serius.', 'Agencies with fewer admin staff feel the burden of manual follow-ups and daily group messages most. This class helps you understand how Smart Campaign sends messages on schedule and Agent AI answers prospects, then hands over those who are ready, so you can focus on serious pilgrims.']
-		},
-		{
-			question: ['Bila dan di mana kelas berlangsung?', 'When and where does the class take place?'],
-			answer: [`Secara live, online melalui Zoom, pada ${ACTIVE_COURSE.sessionDateMs}, jam 9:00 pagi hingga 11:00 pagi (waktu Malaysia).`, `Live and online via Zoom on ${ACTIVE_COURSE.sessionDateEn}, from 9:00 am to 11:00 am (Malaysia time).`]
-		},
-		{
-			question: ['Bagaimana cara mendaftar?', 'How do I register?'],
-			answer: ['Tekan butang Daftar Kelas dan lengkapkan pembayaran RM30 di wajom.co/checkout.', 'Click Register for the Class and complete your RM30 payment at wajom.co/checkout.']
-		}
+		[['Saya perlu melanggan Wajom dulu ke?', 'Do I need a Wajom subscription first?'], ['Tidak. Kelas ini langkah pertama untuk faham cara Smart Campaign dan Agent AI berfungsi sebelum melaksanakan apa-apa. Ia tidak menggantikan sistem Wajom, dan anda tidak perlu melanggan untuk menyertainya.', 'No. The class is a first step to understanding how Smart Campaign and Agent AI work before implementing anything. It does not replace the Wajom system, and you do not need a subscription to attend.']],
+		[['Kalau saya tak dapat hadir secara live?', 'What if I cannot attend live?'], ['Anda dapat rakaman kelas sebagai bonus, jadi anda boleh ulang belajar bila-bila masa yang sesuai.', 'You receive the class recording as a bonus, so you can watch it whenever it suits you.']],
+		[['Apa itu 1.5 juta Token AI?', 'What are the 1.5 million AI tokens?'], ['Token ialah “tenaga” yang Agent AI gunakan untuk bekerja, contohnya menjawab dan follow-up prospek. Setiap peserta kelas dapat bonus 1.5 juta Token AI supaya Agent AI anda boleh terus mula bekerja.', 'Tokens are the “energy” Agent AI uses to work, for example answering and following up with prospects. Every participant gets 1.5 million bonus AI tokens so your Agent AI can start right away.']],
+		[['Adakah Wajom akan setup sistem untuk perniagaan saya?', 'Will Wajom set up the system for my business?'], ['Ini kelas, bukan servis setup. Anda belajar setting Smart Campaign dan Agent AI untuk perniagaan anda sendiri, termasuk mesej harian ke group WhatsApp dan urutan Yakin Sebelum Transfer dalam sesi khusus follow-up.', 'This is a class, not a setup service. You learn to set up Smart Campaign and Agent AI for your own business, including daily group messages and the Confidence Before Payment sequence in the follow-up session.']],
+		[['Perniagaan saya kecil. Masih berbaloi?', 'My business is small. Is it still worthwhile?'], ['Perniagaan yang adminnya sedikit paling terasa beban follow-up manual dan mesej harian. Kelas ini bantu anda faham cara Smart Campaign menghantar ikut jadual dan Agent AI menjawab prospek, lalu menyerahkan yang sudah sedia kepada anda.', 'Businesses with few admins feel manual follow-ups and daily messages most. This class shows how Smart Campaign sends on schedule and Agent AI answers prospects, then hands the ready ones to you.']],
+		[['Bila dan di mana kelas berlangsung?', 'When and where is the class?'], [`Secara live melalui Zoom, ${ACTIVE_COURSE.sessionDateMs}, jam 9:00 hingga 11:00 pagi (waktu Malaysia).`, `Live on Zoom, ${ACTIVE_COURSE.sessionDateEn}, 9:00 to 11:00 am (Malaysia time).`]],
+		[['Bagaimana cara mendaftar?', 'How do I register?'], [`Tekan butang Daftar Kelas dan lengkapkan pembayaran RM${ACTIVE_COURSE.price} di wajom.co/checkout.`, `Press Register for the Class and complete your RM${ACTIVE_COURSE.price} payment at wajom.co/checkout.`]]
 	] as const;
 
-	const sources = [
-		{
-			text: 'UTHM News, “Penipuan umrah di Malaysia, realiti pahit dan hak pengguna”:',
-			url: 'https://news.uthm.edu.my/ms/2025/03/penipuan-umrah-di-malaysia-realiti-pahit-dan-hak-pengguna/',
-			domain: 'news.uthm.edu.my'
-		},
-		{
-			text: 'Free Malaysia Today, “36 jemaah terkandas, Motac dalam proses batal lesen pengendali pakej umrah” (7 Jan 2026):',
-			url: 'https://www.freemalaysiatoday.com/category/bahasa/tempatan/2026/01/07/36-jemaah-terkandas-motac-dalam-proses-batal-lesen-pengendali-pakej-umrah',
-			domain: 'freemalaysiatoday.com'
-		},
-		{
-			text: 'Wego Travel Blog, “Umrah from Malaysia”:',
-			url: 'https://blog.wego.com/umrah-from-malaysia/',
-			domain: 'blog.wego.com'
-		},
-		{
-			text: 'Sabah Media, syarat Bank Guarantee dan pengusaha umrah Borneo:',
-			url: 'https://sabahmedia.com/2026/02/04/syarat-bank-guarantee-tinggi-risiko-kecilkan-penyertaan-pengusaha-umrah-borneo-pauhs/',
-			domain: 'sabahmedia.com'
-		}
-	] as const;
-
-	const galleryItems = [
-		{
-			src: '/gallery/course1.jpeg',
-			title: ['Sesi Zoom Bersama Peserta', 'Live Participant Zoom Session'],
-			caption: ['Tangkapan skrin sesi bimbingan live interaktif bersama para usahawan & leader yang menyertai kelas Wajom.', 'A live interactive coaching session with entrepreneurs and leaders attending the Wajom class.'],
-			alt: ['Paparan grid peserta semasa sesi Zoom Wajom Agent AI Mastery.', 'Participant grid during the Wajom Agent AI Mastery Zoom session.'],
-			width: 1600, height: 1000
-		},
-		{
-			src: '/gallery/course2.jpeg',
-			title: ['Suasana Di Dalam Kelas Wajom', 'Inside the Wajom Class'],
-			caption: ['Bimbingan praktikal langkah demi langkah dalam menyediakan AI closing gaya manusia dan automasi WhatsApp.', 'Step-by-step practical coaching for human-style AI closing and WhatsApp automation.'],
-			alt: ['Peserta dalam paparan grid pada sesi Zoom Wajom Agent AI Mastery.', 'Participants in a grid view during the Wajom Agent AI Mastery Zoom session.'],
-			width: 1600, height: 1000
-		},
-		{
-			src: '/gallery/course3.jpeg',
-			title: ['Akses Kelas Mudah Dari Telefon', 'Easy Phone-First Class Access'],
-			caption: ['Peserta boleh mengikuti bimbingan dan penerangan slaid terus menerusi telefon pintar secara fleksibel.', 'Follow the coaching and slides directly from a smartphone, wherever you are.'],
-			alt: ['Paparan kelas Wajom pada telefon dengan pembentang dan slaid.', 'Wajom class on a phone showing the presenter and slides.'],
-			width: 591, height: 1280
-		}
-	] as const;
-
-	let selectedGalleryIndex = $state(0);
-	let galleryOpen = $state(false);
-	let galleryDialog: HTMLDialogElement;
-	const selectedGalleryItem = $derived(galleryItems[selectedGalleryIndex]);
-	const sessionDate = $derived(copy(ACTIVE_COURSE.sessionDateMs, ACTIVE_COURSE.sessionDateEn));
-	const sessionTime = $derived(copy('9:00 pagi – 11:00 pagi', '9:00 am – 11:00 am'));
+	const sessionDay = $derived(copy(ACTIVE_COURSE.sessionDayShortMs, ACTIVE_COURSE.sessionDayShortEn));
 	const registerLabel = $derived(copy('Daftar Kelas', 'Register for the Class'));
-	const dailyPhrase = $derived(copy('setiap hari', 'every day'));
-	const className = $derived(copy('Kelas Setting Smart Campaign & Agent AI Wajom', 'Wajom Smart Campaign & Agent AI Setup Class'));
-	const tagline = $derived(copy('Setting sekali, mesej berjalan automatik!', 'Set it up once, your messages run automatically!'));
+	const className = $derived(copy(ACTIVE_COURSE.displayNameMs, ACTIVE_COURSE.displayNameEn));
 	const bonusTokensLabel = $derived(`${ACTIVE_COURSE.bonusTokens / 1_000_000} ${copy('juta Token AI', 'million AI tokens')}`);
 
-	function openGalleryModal(index: number) {
-		selectedGalleryIndex = index;
-		galleryDialog.showModal();
-		galleryOpen = true;
-	}
+	// The phone bar steps aside while another register button is already on screen.
+	let heroCta: HTMLElement;
+	let page: HTMLElement;
+	let barHidden = $state(false);
 
-	function nextGalleryItem() {
-		selectedGalleryIndex = (selectedGalleryIndex + 1) % galleryItems.length;
-	}
-
-	function prevGalleryItem() {
-		selectedGalleryIndex = (selectedGalleryIndex - 1 + galleryItems.length) % galleryItems.length;
-	}
-
-	function handleGalleryKeydown(event: KeyboardEvent) {
-		if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-			event.preventDefault();
-			if (event.key === 'ArrowRight') nextGalleryItem();
-			else prevGalleryItem();
-		}
-	}
-
-	$effect(() => {
-		if (galleryOpen) {
-			const originalOverflow = document.body.style.overflow;
-			document.body.style.overflow = 'hidden';
-			return () => { document.body.style.overflow = originalOverflow; };
-		}
+	onMount(() => {
+		if (!('IntersectionObserver' in window)) return;
+		const seen = new Set<Element>();
+		const io = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) seen.add(entry.target);
+				else seen.delete(entry.target);
+			}
+			barHidden = seen.size > 0;
+		});
+		io.observe(heroCta);
+		const ticket = page.querySelector('#daftar aside');
+		const closing = page.querySelector('.closing .cs-button');
+		if (ticket) io.observe(ticket);
+		if (closing) io.observe(closing);
+		return () => {
+			io.disconnect();
+		};
 	});
 
 	const courseJsonLd = $derived({
 		'@context': 'https://schema.org',
 		'@type': 'Course',
 		name: className,
-		description: copy('Kelas online untuk mutawif, owner agensi Umrah & Travel dan team marketing: setting mesej harian automatik ke group WhatsApp dengan Smart Campaign, dan guna Agent AI untuk menjawab serta follow-up prospek.', 'An online class for mutawif, Umrah & Travel agency owners and marketing teams: set up automatic daily messages to WhatsApp groups with Smart Campaign, and use Agent AI to answer and follow up with prospects.'),
+		description: copy('Kelas online untuk pemilik perniagaan, seller, penyedia servis dan admin komuniti: setting mesej harian automatik ke group WhatsApp dengan Smart Campaign, dan guna Agent AI untuk menjawab serta follow-up prospek.', 'An online class for business owners, sellers, service providers and community admins: set up automatic daily messages to WhatsApp groups with Smart Campaign, and use Agent AI to answer and follow up with prospects.'),
 		provider: { '@type': 'Organization', name: 'Wajom Academy', url: 'https://wajom.co' },
 		offers: {
 			'@type': 'Offer', price: String(ACTIVE_COURSE.price), priceCurrency: 'MYR',
@@ -314,679 +123,345 @@
 
 <SEO
 	title={copy('Kelas Setting Smart Campaign & Agent AI Wajom — Mesej Harian ke Group WhatsApp (RM30)', 'Wajom Smart Campaign & Agent AI Setup Class — Daily Messages to WhatsApp Groups (RM30)')}
-	description={copy('Untuk mutawif, owner agensi Umrah & Travel dan team marketing di Malaysia: setting sekali, mesej harian ke group WhatsApp berjalan automatik. Kelas online melalui Zoom, RM30, bonus 1.5 juta Token AI dan rakaman kelas.', 'For mutawif, Umrah & Travel agency owners and marketing teams in Malaysia: set it up once, and your daily WhatsApp group messages run automatically. Online class via Zoom, RM30, with 1.5 million bonus AI tokens and the class recording.')}
-	keywords="kelas smart campaign, agent ai wajom, group whatsapp, mesej automatik whatsapp, smart campaign, agent ai, mutawif, agensi umrah, agensi travel, follow-up whatsapp, ai automation, kursus wajom"
+	description={copy('Untuk pemilik perniagaan, seller dan admin group di Malaysia: setting sekali, mesej harian ke group WhatsApp berjalan automatik. Kelas online melalui Zoom, RM30, bonus 1.5 juta Token AI dan rakaman kelas.', 'For business owners, sellers and group admins in Malaysia: set it up once, and your daily WhatsApp group messages run automatically. Online class via Zoom, RM30, with 1.5 million bonus AI tokens and the class recording.')}
+	keywords="kelas smart campaign, agent ai wajom, group whatsapp, mesej automatik whatsapp, smart campaign, agent ai, pemilik perniagaan, peniaga online, admin group whatsapp, follow-up whatsapp, ai automation, kursus wajom"
 	canonical="https://wajom.co/course"
 	ogImage="https://wajom.co/logo.png"
 	ogImageAlt="Wajom — Kelas Setting Smart Campaign & Agent AI"
 	jsonLd={courseJsonLd}
 />
 
-{#snippet arrowIcon()}
-	<svg class="course-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+{#snippet cta()}
+	<a href="/checkout" class="cs-button">{registerLabel} · RM{ACTIVE_COURSE.price} <span class="cs-arrow" aria-hidden="true">→</span></a>
 {/snippet}
 
-{#snippet checkIcon()}
-	<svg class="course-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
-{/snippet}
+<div class="cs" bind:this={page}>
+	<a class="skip" href="#course-content">{copy('Langkau ke kandungan kelas', 'Skip to class content')}</a>
 
-{#snippet closeIcon()}
-	<svg class="course-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-{/snippet}
-
-{#snippet readIcon()}
-	<svg class="course-icon" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 8 5 5L17 2m-6 10 2 2L24 3" /></svg>
-{/snippet}
-
-<!-- Full reference copy is retained; presentation follows the existing Wajom theme. -->
-<div class="umrah-course">
-	<a class="course-skip" href="#course-content">{copy('Langkau ke kandungan kelas', 'Skip to class content')}</a>
-
-	<div class="course-announcement">
-		<div class="wrap announcement-inner">
-			<span><strong>{copy('TAWARAN KHAS:', 'SPECIAL OFFER:')}</strong> {copy(`Kelas RM${ACTIVE_COURSE.price} sahaja + bonus ${bonusTokensLabel}`, `Class only RM${ACTIVE_COURSE.price} + ${bonusTokensLabel} bonus`)}</span>
-			<time datetime={ACTIVE_COURSE.sessionDateTime}>{copy(ACTIVE_COURSE.sessionDayShortMs, ACTIVE_COURSE.sessionDayShortEn)} · {sessionTime}</time>
-		</div>
-	</div>
-
-	<section class="course-hero" id="course-content" aria-labelledby="course-title">
-		<div class="wrap course-hero-grid">
-			<div class="course-hero-copy">
-				<p class="course-context course-hero-eyebrow" use:scramble={{ text: className, delay: 150 }}>{className}</p>
-				<h1 id="course-title">{copy('Sistem automation hantar mesej', 'An automation system that sends messages')} <span>{copy('', 'to your WhatsApp groups ')}<span use:scramble={{ text: dailyPhrase, delay: 350, duration: 850, glyphs: HEADLINE_GLYPHS }}>{dailyPhrase}</span>{copy(' ke Group WhatsApp', '')}</span></h1>
-				<p class="course-lede">{copy('Khas untuk mutawif, owner agensi Umrah & Travel serta team marketing yang nak urus WhatsApp dengan lebih bijak. Tak perlu lagi copy-paste peringatan yang sama ke setiap group jemaah, risau ada group yang tertinggal, atau hantar info trip lewat malam. Anda setting jadualnya sekali, dan mesej sampai ke setiap group tepat pada masanya, setiap hari.', 'Made for mutawif, Umrah & Travel agency owners and marketing teams who want to manage WhatsApp more wisely. No more copying and pasting the same reminder into every pilgrim group, worrying that one got missed, or sending trip updates late at night. You set the schedule once, and your messages reach every group on time, every day.')}</p>
-				<p class="course-tagline">{tagline}</p>
-				<div class="course-hero-actions">
-					<a href="/checkout" class="course-button">{registerLabel} · RM{ACTIVE_COURSE.price} {copy('sahaja', 'only')} {@render arrowIcon()}</a>
-					<span class="course-original-price">{copy('Harga asal', 'Original price')} <s>RM200</s></span>
+	<section class="opening" id="course-content" aria-labelledby="course-title">
+		<div class="wrap opening-grid">
+			<div class="opening-copy">
+				<p class="cs-stamp">{className}</p>
+				<h1 id="course-title">
+					<span>{copy('Dari 7:30 pagi', 'From 7:30 am')}</span>
+					<span>{copy('ke 11:42 malam,', 'to 11:42 pm,')}</span>
+					<em>{copy('semua tunggu anda.', 'all waiting on you.')}</em>
+				</h1>
+				<p class="standfirst">{copy('Belajar setting sekali, supaya peringatan sampai ke setiap group ikut jadual dan prospek dijawab walaupun anda dah tidur.', 'Learn to set it up once, so reminders reach every group on schedule and prospects get answers even after you are asleep.')}</p>
+				<div class="opening-cta" bind:this={heroCta}>
+					{@render cta()}
+					<p><time datetime={ACTIVE_COURSE.sessionDateTime}>{sessionDay} · {copy('9–11 pagi', '9–11 am')}</time> · Zoom<span>{copy('Harga asal', 'Original price')} <s>RM200</s></span></p>
 				</div>
-				<p class="course-session"><time datetime={ACTIVE_COURSE.sessionDateTime}>{sessionDate} · {sessionTime}</time> · {copy('Online melalui Zoom', 'Online via Zoom')}</p>
-				<ul class="course-benefits" aria-label={copy('Termasuk', 'Included')}>
-					<li>{@render checkIcon()} {copy('Online melalui Zoom', 'Online via Zoom')}</li>
-					<li>{@render checkIcon()} {bonusTokensLabel} <span class="course-example-label">Bonus</span></li>
-					<li>{@render checkIcon()} {copy('Rakaman kelas untuk ulang belajar', 'Class recording to revisit the lessons')} <span class="course-example-label">Bonus</span></li>
-				</ul>
+				<p class="bonus">{copy('Bonus:', 'Bonus:')} {bonusTokensLabel} + {copy('rakaman kelas', 'the class recording')}</p>
 			</div>
-
-			<figure class="course-conversation" aria-label={copy('Ilustrasi group WhatsApp jemaah yang menerima mesej automatik setiap hari', 'Illustration of a pilgrim WhatsApp group receiving automatic daily messages')}>
-				<div class="conversation-header">
-					<span class="conversation-avatar" aria-hidden="true">JU</span>
-					<div><strong>{copy('Jemaah Umrah Mac 2027', 'Umrah Pilgrims March 2027')}</strong><span class="conversation-status"><span class="conversation-members">{copy('42 ahli', '42 members')}</span><span class="conversation-typing-status" aria-hidden="true">{copy('Puan Salmah sedang menaip…', 'Puan Salmah is typing…')}</span></span></div>
-					<span class="conversation-example">{copy('Ilustrasi', 'Illustration')}</span>
-				</div>
-				<div class="conversation-messages">
-					<span class="conversation-day chat-in chat-in-1">{copy('Hari ini', 'Today')}</span>
-					<div class="conversation-bubble outgoing chat-in chat-in-2">
-						<span class="conversation-auto">{copy('Mesej automatik · setiap hari', 'Automatic message · daily')}</span>
-						<p>{copy('Selamat pagi semua. Jadual hari ini: 9:00 pagi taklimat kursus umrah di pejabat kami. Mohon hadir 15 minit awal.', 'Good morning, everyone. Today’s schedule: the umrah course briefing at our office at 9:00 am. Please arrive 15 minutes early.')}</p>
-						<span class="conversation-time">07:30 {@render readIcon()}</span>
-					</div>
-					<div class="conversation-bubble outgoing chat-in chat-in-3">
-						<span class="conversation-auto">{copy('Mesej automatik · setiap hari', 'Automatic message · daily')}</span>
-						<p>{copy('Senarai semak dokumen: pasport, salinan IC dan kad vaksin. Mohon semak dan hantar sebelum Jumaat.', 'Document checklist: passport, a copy of your IC and your vaccination card. Please check and submit them before Friday.')}</p>
-						<span class="conversation-time">07:31 {@render readIcon()}</span>
-					</div>
-					<!-- The typing indicator overlays the reply's slot so it never shifts layout. -->
-					<div class="conversation-slot">
-						<div class="conversation-bubble incoming chat-in chat-in-4">
-							<span class="conversation-sender">Puan Salmah</span>
-							<p>{copy('Terima kasih, ustaz. Dokumen saya dah lengkap.', 'Thank you, ustaz. My documents are complete.')}</p>
-							<span class="conversation-time">07:52</span>
-						</div>
-						<div class="conversation-bubble incoming conversation-typing" aria-hidden="true"><span></span><span></span><span></span></div>
-					</div>
-					<span class="conversation-day chat-in chat-in-5">{copy('Esok', 'Tomorrow')}</span>
-					<div class="conversation-bubble outgoing chat-in chat-in-6">
-						<span class="conversation-auto">{copy('Mesej automatik · setiap hari', 'Automatic message · daily')}</span>
-						<p>{copy('Tazkirah pagi: umrah bermula dengan niat yang ikhlas. Semoga Allah permudahkan perjalanan kita semua.', 'Morning reflection: umrah begins with a sincere intention. May Allah ease the journey for all of us.')}</p>
-						<span class="conversation-time">07:30 {@render readIcon()}</span>
-					</div>
-				</div>
-				<figcaption class="conversation-handover">{@render checkIcon()} {copy('Dihantar automatik setiap hari mengikut jadual', 'Sent automatically every day, on schedule')}</figcaption>
-			</figure>
+			<div class="opening-visual">
+				<span class="ghost" aria-hidden="true">07:30</span>
+				<HeroChat />
+			</div>
 		</div>
 	</section>
 
-	<nav class="course-jump-nav" aria-label={copy('Kandungan kelas', 'Class contents')}>
-		<div class="wrap jump-nav-inner">
-			<a href="#syllabus">{copy('Apa yang dipelajari', 'What you will learn')}</a>
-			<a href="#smart-campaign">Smart Campaign</a>
-			<a href="#daftar">{copy('Butiran & pendaftaran', 'Details & registration')}</a>
-			<a href="#faq">{copy('Soalan lazim', 'Common questions')}</a>
-		</div>
-	</nav>
+	<DayStory />
+	<SystemDay />
 
-	<section class="course-band" id="mechanism" aria-labelledby="scenes-title">
+	<section class="cs-band" aria-labelledby="trust-title">
 		<div class="wrap">
-			<div class="course-scenes-layout">
-				<div class="course-section-header">
-					<p class="course-context">{copy('Minggu biasa di agensi umrah', 'A typical week at an umrah agency')}</p>
-					<h2 id="scenes-title">{copy('Kalau salah satu ini berlaku minggu ini, kelas ini untuk anda.', 'If any of this happened this week, this class is for you.')}</h2>
-				</div>
-				<div class="course-scenes">
-					{#each scenes as scene}
-						<article class="course-scene">
-							<span class="scene-time">{copy(scene.when[0], scene.when[1])}</span>
-							<p><strong>{copy(scene.start[0], scene.start[1])}</strong> <span>{copy(scene.end[0], scene.end[1])}</span></p>
-						</article>
-					{/each}
-				</div>
-			</div>
-			<p class="course-scenes-note">{copy('Semua ini berpunca daripada perkara yang sama:', 'All of this comes down to the same thing:')} <strong>{copy('terlalu banyak perbualan, terlalu sedikit tangan.', 'too many conversations, too few hands.')}</strong> {copy('Anda tak perlu bekerja lebih lama. Anda perlukan sistem yang terus menghantar dan menjawab bila anda sedang sibuk.', 'You do not need to work longer hours. You need a system that keeps sending and answering when you are busy.')}</p>
-		</div>
-	</section>
-
-	<section class="course-band course-tinted" aria-labelledby="trust-title">
-		<div class="wrap course-trust-layout">
-			<div class="course-trust-copy">
-				<div class="course-section-header">
-					<p class="course-context">{copy('Krisis kepercayaan', 'A crisis of trust')}</p>
-					<h2 id="trust-title">{copy('Agensi lain yang buat masalah. Anda yang kena menjawab kecurigaan mereka.', 'Other agencies cause problems. You have to answer for the doubts they create.')}</h2>
-				</div>
-				<p>{copy('Bakal jemaah hari ini semak dahulu, dan ambil masa sebelum membayar. Mereka tak salah.', 'Today’s prospective pilgrims check first and take their time before paying. They are not wrong.')} <strong>{copy('Mereka cuma perlukan bukti, pada masa yang betul.', 'They just need evidence, at the right time.')}</strong></p>
-				<div class="course-notice">
-					<p>{copy('Dalam masa yang sama, jemaah boleh memohon visa umrah sendiri melalui Nusuk', 'Meanwhile, pilgrims can apply for their own umrah visas through Nusuk')}<sup><a href="#src-3" aria-label={copy('Sumber 3', 'Source 3')}>3</a></sup>{copy(', dan cadangan syarat Bank Guarantee RM250,000 untuk lesen agensi sedang dibincangkan', ', and a proposed RM250,000 bank guarantee requirement for agency licences is being discussed')}<sup><a href="#src-4" aria-label={copy('Sumber 4', 'Source 4')}>4</a></sup>{copy('. Dalam keadaan begini, setiap prospek yang senyap ialah peluang yang hilang.', '. In these circumstances, every quiet prospect is a lost opportunity.')}</p>
-				</div>
-				<p>{copy('Menghantar bukti satu per satu kepada setiap prospek memakan masa yang anda tak ada. Di sinilah follow-up automatik membantu anda.', 'Sending evidence to every prospect one by one takes time you do not have. This is where automatic follow-ups help.')}</p>
-			</div>
-			<dl class="course-trust-facts">
-				<div><dt>349</dt><dd>{copy('kes penipuan umrah direkodkan MOTAC pada 2024', 'umrah fraud cases recorded by MOTAC in 2024')}<sup><a href="#src-1" aria-label={copy('Sumber 1', 'Source 1')}>1</a></sup></dd></div>
-				<div><dt>{copy('RM14.9 juta', 'RM14.9 million')}</dt><dd>{copy('kerugian yang ditanggung jemaah dalam kes-kes tersebut', 'lost by pilgrims in those cases')}<sup><a href="#src-1" aria-label={copy('Sumber 1', 'Source 1')}>1</a></sup></dd></div>
-				<div><dt>{copy('36 jemaah', '36 pilgrims')}</dt><dd>{copy('terkandas di Madinah, dan MOTAC memulakan proses membatalkan lesen pengendali terlibat', 'stranded in Madinah, prompting MOTAC to begin the process of revoking the operator’s licence')}<sup><a href="#src-2" aria-label={copy('Sumber 2', 'Source 2')}>2</a></sup></dd></div>
+			<header class="cs-head">
+				<p class="cs-stamp">{copy('Sebelum dia bayar', 'Before they pay')}</p>
+				<h2 id="trust-title" class="cs-h2">{copy('Dia berminat. ', 'They are interested. ')}<em>{copy('Cuma dia takut tertipu.', 'They are just afraid of being cheated.')}</em></h2>
+				<p>{copy('Orang lain yang buat hal, anda pula kena jawab kecurigaan. Dia semak dulu, dan pilihan lain cuma satu klik. Yang dia perlukan ialah bukti, pada masa yang betul.', 'Others caused the problem, yet you answer for the doubt. They check first, and another option is one tap away. What they need is evidence, at the right time.')}</p>
+			</header>
+			<dl class="doubts">
+				{#each doubts as [quote, text]}
+					<div><dt>{say(quote)}</dt><dd>{say(text)}</dd></div>
+				{/each}
 			</dl>
-		</div>
-	</section>
 
-	<section class="course-band" id="syllabus" aria-labelledby="learn-title">
-		<div class="wrap">
-			<div class="course-section-header course-wide-heading">
-				<p class="course-context">{copy('Apa yang anda bawa balik', 'What you take away')}</p>
-				<h2 id="learn-title">{copy('Anda belajar membina sistem yang terus menghantar dan menjawab, walaupun anda sedang tidur.', 'Learn to build a system that keeps sending and answering, even while you sleep.')}</h2>
-				<p>{copy('Kelas ini langkah pertama untuk faham cara Smart Campaign dan Agent AI bekerja untuk group jemaah dan prospek anda, sebelum anda melaksanakan apa-apa. Anda tak perlu melanggan sistem Wajom untuk menyertai kelas.', 'This class is the first step to understanding how Smart Campaign and Agent AI work for your pilgrim groups and prospects, before you implement anything. You do not need a Wajom subscription to join.')}</p>
-			</div>
-			<div class="course-learning-layout">
-				<ol class="course-modules">
-					{#each modules as module}
-						<li><h3>{copy(module.title[0], module.title[1])}</h3><p>{copy(module.description[0], module.description[1])}</p></li>
+			<div class="sequence">
+				<div class="sequence-head">
+					<h3>{copy('Yakin Sebelum Transfer', 'Confidence Before Payment')}</h3>
+					<p>{copy('Urutan follow-up 7 hari yang anda belajar bina. Setiap mesej jawab satu kebimbangan, sebelum dia sedia untuk transfer.', 'A 7-day follow-up sequence you learn to build. Each message answers one worry before they are ready to pay.')}</p>
+				</div>
+				<ol>
+					{#each followUp as [day, title, question]}
+						<li><span>{day}</span><div><strong>{say(title)}</strong><small>{copy('Menjawab: ', 'Answers: ')}{say(question)}</small></div></li>
 					{/each}
 				</ol>
-				<article class="course-followup" aria-labelledby="umrah-title">
-					<div class="course-followup-heading">
-						<p class="course-context">{copy('Sesi khusus agensi umrah', 'A session for umrah agencies')}</p>
-						<h3 id="umrah-title">{copy('Yakin Sebelum Transfer: urutan follow-up 7 hari', 'Confidence Before Payment: a 7-day follow-up sequence')}</h3>
-						<p>{copy('Anda belajar membina urutan ini untuk agensi anda sendiri. Setiap mesej menjawab satu kebimbangan bakal jemaah sebelum dia bersedia membayar.', 'Learn to build this sequence for your own agency. Each message addresses one concern a prospective pilgrim has before they are ready to pay.')}</p>
-					</div>
-					<ol class="course-followup-list">
-						{#each followUpSteps as step}
-							<li><span class="followup-day">{step.day}</span><div><strong>{copy(step.title[0], step.title[1])}</strong><span>{copy(step.description[0], step.description[1])}</span></div></li>
-						{/each}
-					</ol>
-					<p class="course-example-note">{copy('Bukti dalam setiap mesej (lesen, gambar trip, itinerari) datang daripada agensi anda sendiri. Kelas ini mengajar cara menyusun dan menghantarnya pada masa yang tepat.', 'The evidence in every message (licence, trip photos, itinerary) comes from your own agency. The class teaches you to organise and send it at the right time.')}</p>
-				</article>
+				<p class="cs-note">{copy('Bukti dalam setiap mesej (pendaftaran, gambar sebenar, butiran tawaran) datang daripada perniagaan anda sendiri. Kelas ini ajar cara menyusun dan menghantarnya pada masa yang tepat.', 'The evidence in each message (registration, real photos, offer details) comes from your own business. The class teaches you to organise and send it at the right time.')}</p>
 			</div>
 		</div>
 	</section>
 
-	<section class="course-band course-tinted" id="smart-campaign" aria-labelledby="campaign-title">
+	<section class="cs-band tinted" id="smart-campaign" aria-labelledby="campaign-title">
 		<div class="wrap">
-			<div class="course-section-header course-wide-heading">
-				<p class="course-context">{copy('Smart Campaign · Selepas jemaah transfer', 'Smart Campaign · After a pilgrim pays')}</p>
-				<h2 id="campaign-title">{copy('Jemaah dah transfer. Kerja follow-up anda baru bermula.', 'The pilgrim has paid. Your follow-up work is just beginning.')}</h2>
-				<p>{copy('Senarai dokumen, tarikh taklimat, peringatan sehari sebelum berlepas. Admin anda hantar satu per satu kepada setiap jemaah, dan selalu ada yang tertinggal.', 'Document lists, briefing dates, reminders the day before departure. Your admin sends them to every pilgrim one by one, and someone always gets missed.')}</p>
-				<p>{copy('Lepas itu, jemaah tanya soalan yang sama berulang kali, sebab maklumat yang mereka perlukan tidak sampai pada masa yang tepat.', 'Then pilgrims ask the same questions repeatedly, because the information they need did not reach them at the right time.')}</p>
-				<p>{copy('Group WhatsApp jemaah pun sama. Peringatan harian, info trip dan tazkirah perlu masuk setiap pagi, dan semuanya bergantung pada anda ingat untuk hantar.', 'Your pilgrim WhatsApp groups are no different. Daily reminders, trip updates and reflections need to go out every morning, and all of it depends on you remembering to send them.')}</p>
-			</div>
-			<div class="course-campaign-layout">
-				<article class="course-campaign-example" aria-labelledby="campaign-example-title">
-					<div class="campaign-example-header">
-						<h3 id="campaign-example-title">{copy('Senarai Jemaah Rombongan Mac', 'March Group Pilgrim List')}</h3>
-						<span class="course-example-label">{copy('Contoh', 'Example')}</span>
+			<header class="cs-head">
+				<p class="cs-stamp">{copy('Smart Campaign · Selepas dia transfer', 'Smart Campaign · After they pay')}</p>
+				<h2 id="campaign-title" class="cs-h2">{copy('Dia dah bayar. ', 'They have paid. ')}<em>{copy('Jangan biar dia tertanya-tanya.', 'Do not leave them wondering.')}</em></h2>
+				<p>{copy('Bila maklumat lambat sampai, soalan sama datang berulang kali. Susun mesej sekali, dan setiap pelanggan serta group terima mesej betul pada masanya, tanpa anda perlu ingat siapa belum dihubungi.', 'When information arrives late, the same questions keep coming. Organise the messages once, and every customer and group gets the right one on time, without you remembering who has not heard from you.')}</p>
+			</header>
+			<div class="campaign">
+				<div class="example">
+					<div class="example-head">
+						<h3>{copy('Senarai Peserta Kelas Mac', 'March Class Participants')}</h3>
+						<span>{copy('Contoh', 'Example')}</span>
 					</div>
-					<ul class="course-campaign-meta">
-						<li>{copy('Mod:', 'Mode:')} <strong>{copy('Sekali lalu', 'One pass')}</strong></li>
-						<li>{copy('Zon waktu penghantaran:', 'Sending time zone:')} <strong>UTC+8</strong></li>
-					</ul>
-					<ol class="course-campaign-steps">
-						{#each campaignSteps as step}
-							<li><span>{copy(step.when[0], step.when[1])}</span><p>{copy(step.description[0], step.description[1])}</p></li>
+					<p class="example-meta">{copy('Mod: Sekali lalu · Zon waktu: UTC+8', 'Mode: One pass · Time zone: UTC+8')}</p>
+					<ol>
+						{#each campaignSteps as [when, text]}
+							<li><span>{say(when)}</span><p>{say(text)}</p></li>
 						{/each}
 					</ol>
-					<p class="course-example-note">{copy('Contoh sahaja. Kandungan mesej, tarikh dan lampiran ditentukan oleh agensi anda sendiri.', 'An example only. Your agency determines the message content, dates and attachments.')}</p>
-				</article>
-				<div class="course-campaign-copy">
-					<p><strong>{copy('Smart Campaign ialah alat Wajom untuk mesej dan follow-up automatik', 'Smart Campaign is Wajom’s tool for automatic messages and follow-ups')}</strong>{copy(', topik utama dalam kelas ini. Anda susun jadual mesej sekali sahaja. Setiap jemaah dan setiap group menerima mesej yang betul, pada masa yang betul, tanpa admin perlu ingat siapa belum dihubungi.', ', a core topic in this class. You organise the message schedule once. Every pilgrim and every group receives the right message at the right time, without your admin having to remember who has not been contacted.')}</p>
-					<div class="course-notice"><p>{copy('Smart Campaign menghantar mesej ke kenalan dan ke group WhatsApp anda, mengikut jadual yang anda tetapkan. Kempen bermula sebagai Draf dan hanya menghantar selepas anda tukar kepada Aktif.', 'Smart Campaign sends messages to your contacts and your WhatsApp groups, on the schedule you set. Campaigns start as Draft and only send after you switch them to Active.')}</p></div>
-					<a href="/checkout" class="course-button">{registerLabel} RM{ACTIVE_COURSE.price} {@render arrowIcon()}</a>
-					<a class="course-text-link" href="/tutorials/cara-setting-smart-campaign">{copy('Lihat tutorial Smart Campaign', 'View the Smart Campaign tutorial')} {@render arrowIcon()}</a>
+					<p class="cs-note">{copy('Contoh sahaja. Kandungan, tarikh dan lampiran ditentukan oleh perniagaan anda.', 'An example only. Your business decides the content, dates and attachments.')}</p>
+				</div>
+				<div>
+					<div class="features">
+						{#each features as [title, text]}
+							<details name="feature"><summary><h3>{say(title)}</h3><span aria-hidden="true">+</span></summary><p>{say(text)}</p></details>
+						{/each}
+					</div>
+					<p class="cs-note">{copy('Smart Campaign ialah alat Wajom untuk mesej dan follow-up automatik, ke kenalan dan group WhatsApp anda. Kempen bermula sebagai Draf dan hanya menghantar selepas anda tukar kepada Aktif.', 'Smart Campaign is Wajom’s tool for automatic messages and follow-ups, to your contacts and WhatsApp groups. Campaigns start as Draft and only send after you switch them to Active.')}</p>
+					<a class="text-link" href="/tutorials/cara-setting-smart-campaign">{copy('Lihat tutorial Smart Campaign', 'View the Smart Campaign tutorial')} <span aria-hidden="true">→</span></a>
 				</div>
 			</div>
-			<ul class="course-campaign-features" aria-label={copy('Ciri Smart Campaign', 'Smart Campaign features')}>
-				{#each campaignFeatures as feature}
-					<li><h3>{copy(feature.title[0], feature.title[1])}</h3><p>{copy(feature.description[0], feature.description[1])}</p></li>
+		</div>
+	</section>
+
+	<section class="cs-band" id="syllabus" aria-labelledby="learn-title">
+		<div class="wrap">
+			<header class="cs-head">
+				<p class="cs-stamp">{copy('Apa yang anda bawa balik', 'What you take home')}</p>
+				<h2 id="learn-title" class="cs-h2">{copy('Balik dengan sistem yang ', 'Leave with a system you can ')}<em>{copy('anda sendiri boleh setting.', 'set up yourself.')}</em></h2>
+			</header>
+			<ol class="modules">
+				{#each modules as [title, text], i}
+					<li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{say(title)}</h3><p>{say(text)}</p></li>
 				{/each}
-			</ul>
-		</div>
-	</section>
+			</ol>
 
-	<section class="course-band" aria-labelledby="fit-title">
-		<div class="wrap">
-			<div class="course-section-header course-wide-heading">
-				<p class="course-context">{copy('Untuk siapa', 'Who it is for')}</p>
-				<h2 id="fit-title">{copy('Kelas ini sesuai jika anda nampak diri anda dalam senarai pertama di bawah.', 'This class is for you if you recognise yourself in the first list below.')}</h2>
-			</div>
-			<div class="course-fit-layout">
-				<div class="course-fit-panel course-fit-yes">
-					<h3>{@render checkIcon()} {copy('Sesuai untuk anda', 'A good fit for you')}</h3>
-					<ul>{#each suitableFor as item}<li>{@render checkIcon()} <span>{copy(item[0], item[1])}</span></li>{/each}</ul>
+			<div class="fit">
+				<div>
+					<h3>{copy('Ini anda? Kelas ini sesuai', 'Is this you? Then it fits')}</h3>
+					<ul class="yes">{#each suitableFor as item}<li>{say(item)}</li>{/each}</ul>
 				</div>
-				<div class="course-fit-panel">
-					<h3>{@render closeIcon()} {copy('Kurang sesuai', 'Less suitable')}</h3>
-					<ul>{#each lessSuitableFor as item}<li>{@render closeIcon()} <span>{copy(item[0], item[1])}</span></li>{/each}</ul>
+				<div>
+					<h3>{copy('Kurang sesuai jika', 'Less suitable if')}</h3>
+					<ul class="no">{#each lessSuitableFor as item}<li>{say(item)}</li>{/each}</ul>
 				</div>
 			</div>
 		</div>
 	</section>
 
-	<section class="course-band" id="galeri-webinar" aria-labelledby="gallery-title">
-		<div class="wrap">
-			<div class="course-section-header course-wide-heading">
-				<h2 id="gallery-title">{t('course.galleryTitle')}</h2>
-				<p>{copy('Lihat sendiri suasana sesi Zoom Wajom Agent AI Mastery yang lalu.', 'See the atmosphere from previous Wajom Agent AI Mastery Zoom sessions.')}</p>
-			</div>
-			<div class="course-gallery">
-				<div class="course-gallery-landscapes">
-					{#each galleryItems.slice(0, 2) as item, index}
-						<button type="button" class="course-gallery-photo" onclick={() => openGalleryModal(index)} aria-label={copy('Lihat butiran foto:', 'View photo details:') + ' ' + copy(item.title[0], item.title[1])}>
-							<figure><img src={item.src} alt={copy(item.alt[0], item.alt[1])} width={item.width} height={item.height} loading="lazy" decoding="async" /><figcaption><span>{copy(item.title[0], item.title[1])}</span>{@render arrowIcon()}</figcaption></figure>
-						</button>
-					{/each}
-				</div>
-				<button type="button" class="course-gallery-photo course-gallery-portrait" onclick={() => openGalleryModal(2)} aria-label={copy('Lihat butiran foto:', 'View photo details:') + ' ' + copy(galleryItems[2].title[0], galleryItems[2].title[1])}>
-					<figure><img src={galleryItems[2].src} alt={copy(galleryItems[2].alt[0], galleryItems[2].alt[1])} width={galleryItems[2].width} height={galleryItems[2].height} loading="lazy" decoding="async" /><figcaption><span>{copy(galleryItems[2].title[0], galleryItems[2].title[1])}</span>{@render arrowIcon()}</figcaption></figure>
-				</button>
-			</div>
-		</div>
-	</section>
+	<Gallery />
+	<Offer />
 
-	<section class="course-band course-tinted" id="daftar" aria-labelledby="offer-title">
-		<div class="wrap">
-			<div class="course-section-header course-wide-heading"><h2 id="offer-title">{copy('Satu sesi untuk berhenti mengejar prospek seorang diri.', 'One session to stop chasing prospects on your own.')}</h2></div>
-			<div class="course-offer-layout" id="enroll">
-				<div class="course-offer-details">
-					<ul class="course-included">{#each included as item}<li>{@render checkIcon()} <span>{copy(item[0], item[1])}</span></li>{/each}</ul>
-					<dl class="course-event-details">
-						<div><dt>{copy('Tarikh:', 'Date:')}</dt><dd><time datetime={ACTIVE_COURSE.sessionDateTime}>{sessionDate}</time></dd></div>
-						<div><dt>{copy('Masa:', 'Time:')}</dt><dd>{sessionTime} <span>{copy('(waktu Malaysia)', '(Malaysia time)')}</span></dd></div>
-					</dl>
-					<p class="course-payment-note">{copy('Pembayaran di wajom.co/checkout. Tidak perlu melanggan sistem Wajom.', 'Payment at wajom.co/checkout. No Wajom subscription is required.')}</p>
-				</div>
-				<aside class="course-offer-summary" aria-label={copy('Ringkasan', 'Summary')}>
-					<div class="course-summary-product"><img src="/logo.png" alt="" width="44" height="44" /><div><strong>{className}</strong><span>{sessionDate} · {sessionTime}</span></div></div>
-					<div class="course-summary-original"><span>{copy('Harga asal', 'Original price')}</span><s>RM200</s></div>
-					<div class="course-summary-total"><span>{copy('JUMLAH:', 'TOTAL:')}</span><strong><small>RM</small>{ACTIVE_COURSE.price}</strong></div>
-					<a href="/checkout" class="course-button">{copy('Daftar sekarang', 'Register now')} {@render arrowIcon()}</a>
-				</aside>
-			</div>
-		</div>
-	</section>
-
-	<section class="course-band" id="faq" aria-labelledby="faq-title">
-		<div class="wrap course-faq-layout">
-			<div class="course-section-header">
-				<p class="course-context">{copy('Soalan lazim', 'Common questions')}</p>
-				<h2 id="faq-title">{copy('Sebelum anda daftar', 'Before you register')}</h2>
-			</div>
-			<div class="course-faq-list">
-				{#each faqs as faq}
-					<details>
-						<summary><span>{copy(faq.question[0], faq.question[1])}</span><svg class="course-icon faq-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
-						<p>{copy(faq.answer[0], faq.answer[1])}</p>
-					</details>
+	<section class="cs-band" id="faq" aria-labelledby="faq-title">
+		<div class="wrap faq">
+			<h2 id="faq-title" class="cs-h2">{copy('Masih ragu? ', 'Still unsure? ')}<em>{copy('Tanya dulu.', 'Ask first.')}</em></h2>
+			<div class="faq-list">
+				{#each faqs as [question, answer]}
+					<details><summary>{say(question)}<span aria-hidden="true">+</span></summary><p>{say(answer)}</p></details>
 				{/each}
 			</div>
 		</div>
 	</section>
 
-	<section class="course-band course-closing" aria-labelledby="closing-title">
-		<div class="wrap course-closing-inner">
-			<div><h2 id="closing-title">{copy('Malam ini, ada lagi yang akan tanya harga.', 'Tonight, someone else will ask the price.')}</h2><p>{copy('Pastikan dia menerima jawapan, bukti dan follow-up yang membuatnya yakin, walaupun anda sedang berehat.', 'Make sure they receive the answers, evidence and follow-ups that build confidence, even while you are resting.')}</p><p class="course-tagline">{tagline}</p></div>
-			<a href="/checkout" class="course-button">{registerLabel} RM{ACTIVE_COURSE.price} {@render arrowIcon()}</a>
-		</div>
-	</section>
-
-	<section class="course-sources" aria-labelledby="sources-title">
+	<section class="closing" aria-labelledby="closing-title">
 		<div class="wrap">
-			<h2 id="sources-title">{copy('Sumber', 'Sources')}</h2>
-			<ol>{#each sources as source, index}<li id={'src-' + (index + 1)}>{source.text} <a href={source.url} target="_blank" rel="noopener noreferrer">{source.domain}</a></li>{/each}</ol>
-			<div class="course-source-foot"><span>{copy('Wajom · Kelas Setting Smart Campaign & Agent AI untuk WhatsApp', 'Wajom · Smart Campaign & Agent AI setup class for WhatsApp')}</span><span>{copy('Group WhatsApp dan perbualan dalam halaman ini ialah ilustrasi.', 'The WhatsApp group and conversations on this page are illustrations.')}</span></div>
+			<p class="closing-time" aria-hidden="true">23:42</p>
+			<h2 id="closing-title" class="cs-h2">{copy('Malam ini, ada lagi yang akan ', 'Tonight, someone else will ')}<em>{copy('tanya harga.', 'ask the price.')}</em></h2>
+			<p class="closing-text">{copy('Pastikan dia dapat jawapan, bukti dan follow-up yang buat dia yakin, walaupun anda sedang berehat.', 'Make sure they get the answers, evidence and follow-ups that build confidence, even while you rest.')}</p>
+			<p class="tagline">{copy('Setting sekali, mesej berjalan automatik!', 'Set it up once, your messages run automatically!')}</p>
+			{@render cta()}
+			<p class="illustration-note">{copy('Wajom · Kelas Setting Smart Campaign & Agent AI. Group WhatsApp dan perbualan dalam halaman ini ialah ilustrasi.', 'Wajom · Smart Campaign & Agent AI setup class. The WhatsApp group and conversations on this page are illustrations.')}</p>
 		</div>
 	</section>
 
-	<div class="course-mobile-register" role="region" aria-label={registerLabel}>
-		<div><strong>RM{ACTIVE_COURSE.price}</strong><span>{copy('Harga asal', 'Original price')} <s>RM200</s></span></div>
-		<a href="/checkout" class="course-button">{registerLabel}</a>
+	<div class="mobile-bar" class:hidden={barHidden} role="region" aria-label={registerLabel}>
+		<div><strong>RM{ACTIVE_COURSE.price}</strong><span><s>RM200</s></span></div>
+		<a href="/checkout" class="cs-button">{registerLabel}</a>
 	</div>
-
-	<dialog bind:this={galleryDialog} class="course-gallery-dialog" aria-labelledby="gallery-dialog-title" aria-describedby="gallery-dialog-caption" onclose={() => (galleryOpen = false)} onkeydown={handleGalleryKeydown}>
-		<div class="gallery-dialog-heading"><h2 id="gallery-dialog-title">{copy(selectedGalleryItem.title[0], selectedGalleryItem.title[1])}</h2><button type="button" class="course-icon-button" onclick={() => galleryDialog.close()} aria-label={copy('Tutup butiran galeri', 'Close gallery details')}>{@render closeIcon()}</button></div>
-		<div class="gallery-dialog-stage">
-			<button type="button" class="course-icon-button gallery-previous" onclick={prevGalleryItem} aria-label={copy('Foto sebelumnya', 'Previous photo')}>{@render arrowIcon()}</button>
-			<img src={selectedGalleryItem.src} alt={copy(selectedGalleryItem.alt[0], selectedGalleryItem.alt[1])} />
-			<button type="button" class="course-icon-button" onclick={nextGalleryItem} aria-label={copy('Foto seterusnya', 'Next photo')}>{@render arrowIcon()}</button>
-		</div>
-		<div class="gallery-dialog-footer"><p id="gallery-dialog-caption">{copy(selectedGalleryItem.caption[0], selectedGalleryItem.caption[1])}</p><span>{selectedGalleryIndex + 1} / {galleryItems.length}</span></div>
-	</dialog>
 </div>
 
 <style>
-	.umrah-course {
-		--course-accent: var(--emerald-2);
-		--course-gold-text: var(--gold-2);
-		--course-warm-note: #e5b28b;
-		--course-chat-in: var(--bg-3);
-		--course-chat-out: #123d2e;
-		--course-chat-ink: #f0f5f2;
-		--course-chat-muted: #b5d0c0;
-		--course-chat-read: #53bdeb;
+	/* Tokens and primitives shared with the components under lib/components/course. */
+	.cs {
+		--cs-accent: var(--emerald-2);
+		--cs-gold-text: var(--gold-2);
+		--cs-chat-out: #123d2e;
+		--cs-chat-ink: #f0f5f2;
+		--cs-chat-muted: #b5d0c0;
+		--cs-chat-read: #53bdeb;
+		--cs-dawn: #0c1d17;
+		--cs-dusk: #1a1112;
+		--cs-ruby-solid: #a8443f;
+		--cs-ruby-text: #e8807a;
+		--cs-switch-ink: #06140e;
+		--cs-ticket: #141d1a;
 		position: relative;
+		isolation: isolate;
 		background: var(--bg);
 		color: var(--ink);
-		isolation: isolate;
 	}
-	:global([data-theme="light"]) .umrah-course {
-		--course-accent: #146c4e;
-		--course-gold-text: #795d0d;
-		--course-warm-note: #80502d;
-		--course-chat-out: #e2f3e9;
-		--course-chat-ink: #143d2b;
-		--course-chat-muted: #3d6951;
-		--course-chat-read: #0b84c4;
+	:global([data-theme='light']) .cs {
+		--cs-accent: #146c4e;
+		--cs-gold-text: #795d0d;
+		--cs-chat-out: #dcf3e4;
+		--cs-chat-ink: #143d2b;
+		--cs-chat-muted: #3d6951;
+		--cs-chat-read: #0874a8;
+		--cs-dawn: #eef8f1;
+		--cs-dusk: #fbf0ee;
+		--cs-ruby-text: #a8443f;
+		--cs-switch-ink: #ffffff;
+		--cs-ticket: #f1f4f2;
 	}
-	.umrah-course h1, .umrah-course h2, .umrah-course h3 {
-		margin: 0;
-		font-family: var(--serif);
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		text-wrap: balance;
-	}
-	.umrah-course h2 { font-size: clamp(1.85rem, 3.25vw, 2.65rem); line-height: 1.15; }
-	.umrah-course h3 { font-size: 1.2rem; line-height: 1.35; letter-spacing: -0.015em; }
-	.umrah-course p { margin: 0; text-wrap: pretty; }
-	.umrah-course a, .umrah-course button, .umrah-course summary { -webkit-tap-highlight-color: transparent; }
-	.umrah-course :is(a, button, summary):focus-visible { outline: 2px solid var(--course-accent); outline-offset: 5px; border-radius: 6px; }
-	.umrah-course section, .course-sources li { scroll-margin-top: calc(var(--nav-h) + 24px); }
-	.course-icon { display: inline-block; width: 20px; height: 20px; flex: none; }
-	.course-skip { position: fixed; top: 12px; left: 16px; z-index: 100; padding: 12px 20px; background: var(--gold); color: var(--cta-ink); border-radius: 8px; transform: translateY(-180%); }
-	.course-skip:focus { transform: translateY(0); }
-	.course-announcement { background: color-mix(in srgb, var(--gold) 8%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--gold) 20%, var(--rule)); }
-	.announcement-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; padding-block: 12px; font-size: 0.82rem; color: var(--course-gold-text); }
-	.announcement-inner time { font-variant-numeric: tabular-nums; }
-	.course-hero { padding-block: clamp(48px, 6vw, 88px) clamp(56px, 7vw, 96px); }
-	.course-hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); gap: clamp(36px, 5vw, 72px); align-items: center; }
-	.course-hero-copy { min-width: 0; }
-	.course-context { color: var(--course-accent); font-size: 0.85rem; font-weight: 600; line-height: 1.6; }
-	.course-hero h1 { margin-top: 22px; font-size: clamp(2.5rem, 4.2vw, 3.8rem); line-height: 1.06; }
-	.course-hero h1 > span { display: block; color: var(--course-accent); }
-	.umrah-course .course-hero-eyebrow { font-family: var(--mono); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.01em; text-wrap: balance; }
-	.umrah-course .course-lede { margin-top: 26px; max-width: 52ch; color: var(--ink-2); font-size: 1.06rem; line-height: 1.75; }
-	.course-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 20px; margin-top: 30px; }
-	.course-button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; padding: 14px 24px; border-radius: 10px; background: var(--gold); color: var(--cta-ink); font-size: 1rem; font-weight: 700; line-height: 1.4; text-align: center; text-decoration: none; transition: background-color 180ms ease, transform 180ms ease; }
-	.course-button:hover { background: var(--gold-2); }
-	.course-button:active { transform: translateY(1px); }
-	.course-original-price { color: var(--ink-3); font-size: 0.83rem; white-space: nowrap; }
-	.course-original-price s { margin-left: 4px; }
-	.umrah-course .course-session { margin-top: 16px; font-size: 0.85rem; color: var(--ink-2); }
-	.course-benefits { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid var(--rule-2); font-size: 0.85rem; }
-	.course-benefits li { display: flex; align-items: center; gap: 6px; }
-	.course-benefits .course-icon { width: 17px; height: 17px; color: var(--course-accent); }
-	.course-conversation { margin: 0; width: 100%; max-width: 420px; justify-self: end; overflow: hidden; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--bg-2); font-size: 0.85rem; line-height: 1.5; }
-	.conversation-header { display: flex; align-items: center; gap: 10px; padding: 18px; border-bottom: 1px solid var(--rule-2); }
-	.conversation-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--emerald-dim); color: var(--course-accent); font-weight: 700; }
-	.conversation-header > div { display: grid; gap: 2px; }
-	.conversation-header strong { font-size: 0.88rem; }
-	.conversation-header > div > span { font-size: 0.75rem; color: var(--ink-3); }
-	.conversation-example { margin-left: auto; color: var(--course-gold-text); font-size: 0.72rem; }
-	.conversation-messages { display: grid; gap: 10px; padding: 20px 18px 14px; }
-	.conversation-bubble { width: fit-content; max-width: 90%; padding: 10px 12px 7px; border-radius: 10px; }
-	.conversation-bubble.incoming { justify-self: start; background: var(--course-chat-in); border-top-left-radius: 2px; }
-	.conversation-bubble.outgoing { justify-self: end; background: var(--course-chat-out); color: var(--course-chat-ink); border-top-right-radius: 2px; }
-	.conversation-time { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 5px; font-size: 0.67rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-	.outgoing .conversation-time { color: var(--course-chat-muted); }
-	.conversation-time .course-icon { width: 17px; height: 12px; }
-	.outgoing .conversation-time .course-icon { color: var(--course-chat-read); }
-	.conversation-status, .conversation-slot { display: grid; }
-	.conversation-status > span, .conversation-slot > div { grid-area: 1 / 1; }
-	.conversation-typing-status { color: var(--course-accent); opacity: 0; }
-	.conversation-typing { display: flex; gap: 4px; align-self: start; padding: 12px 14px; opacity: 0; }
-	.conversation-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
-	.conversation-auto { display: block; margin-bottom: 4px; color: var(--course-chat-muted); font-size: 0.68rem; font-weight: 600; }
-	.conversation-sender { display: block; margin-bottom: 4px; color: var(--course-accent); font-size: 0.68rem; font-weight: 600; }
-	.course-benefits .course-example-label { padding: 1px 6px; font-size: 0.66rem; }
-	.umrah-course .course-tagline { margin-top: 20px; color: var(--course-gold-text); font-family: var(--serif); font-size: clamp(1.2rem, 1.8vw, 1.45rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
-	.conversation-day { justify-self: center; padding-block: 2px; font-size: 0.69rem; color: var(--ink-3); }
-	.conversation-handover { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 13px 16px; border-top: 1px solid var(--rule-2); background: color-mix(in srgb, var(--emerald) 7%, var(--bg-2)); color: var(--course-accent); font-size: 0.76rem; font-weight: 600; }
-	.conversation-handover .course-icon { width: 16px; height: 16px; }
-	/* Hero chat loop (16s): messages arrive on a schedule, then everything fades and restarts.
-	   Without motion, the final static state above is shown. */
+	:global(:where(.cs) :is(h1, h2, h3)) { margin: 0; font-family: var(--serif); font-weight: 650; text-wrap: balance; }
+	:global(:where(.cs) h3) { font-size: 1.15rem; line-height: 1.3; letter-spacing: -0.015em; }
+	.cs :global(.cs-h2) { font-size: clamp(2.25rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -0.04em; }
+	.cs :global(.cs-h2 em), h1 em { font-family: var(--accent-serif); font-style: italic; font-weight: 400; letter-spacing: -0.025em; color: var(--cs-accent); }
+	.cs :global(.cs-stamp) { margin: 0 0 18px; color: var(--cs-gold-text); font-family: var(--mono); font-size: 0.76rem; font-weight: 600; line-height: 1.6; }
+	.cs :global(:is(a, button, summary):focus-visible) { outline: 2px solid var(--cs-accent); outline-offset: 4px; }
+	.cs :global(section) { scroll-margin-top: var(--nav-h); }
+	.cs :global(.cs-band) { padding-block: clamp(72px, 9vw, 130px); }
+	.cs :global(.cs-head) { max-width: 780px; margin-bottom: clamp(32px, 5vw, 56px); }
+	.cs :global(.cs-head > p:last-child) { max-width: 58ch; margin: 22px 0 0; color: var(--ink-2); line-height: 1.7; }
+	.cs :global(.cs-button) { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 14px 28px; border-radius: 999px; background: var(--gold); color: var(--cta-ink); font-size: 1.05rem; font-weight: 800; line-height: 1.3; text-align: center; transition: background-color 0.18s; }
+	.cs :global(.cs-button:hover) { background: var(--gold-2); }
+	.cs-arrow { transition: translate 0.18s; }
+	.cs :global(.cs-button:hover .cs-arrow) { translate: 4px 0; }
+	.cs-note { margin: 24px 0 0; color: var(--ink-3); font-size: 0.82rem; line-height: 1.65; }
+	.skip { position: fixed; top: 12px; left: 16px; z-index: 100; padding: 12px 20px; border-radius: 8px; background: var(--gold); color: var(--cta-ink); transform: translateY(-180%); }
+	.skip:focus { transform: none; }
+
+	/* Hero */
+	.opening { display: grid; align-items: center; min-height: min(calc(100svh - var(--nav-h)), 860px); overflow: clip; padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 96px); background: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 70%), radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--emerald) 14%, transparent), transparent 70%); }
+	.opening-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.72fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+	h1 span { display: block; }
+	h1 { font-size: clamp(2.7rem, 5.4vw, 4.9rem); line-height: 0.98; letter-spacing: -0.048em; }
+	h1 em { display: block; font-size: 1.07em; }
+	.standfirst { max-width: 46ch; margin: 24px 0 0; color: var(--ink-2); font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.6; }
+	.opening-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 28px; }
+	.opening-cta p { margin: 0; font-size: 0.86rem; font-weight: 700; line-height: 1.6; }
+	.opening-cta p span { display: block; color: var(--ink-3); font-weight: 400; }
+	.bonus { margin: 20px 0 0; color: var(--cs-gold-text); font-size: 0.86rem; }
+	.opening-visual { position: relative; width: 100%; max-width: 390px; justify-self: end; }
+	.opening-visual > :global(figure) { position: relative; rotate: 2deg; }
+	.ghost { position: absolute; right: -8px; bottom: 100%; margin-bottom: -18px; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--cs-gold-text) 55%, transparent); font-family: var(--serif); font-size: 6.5rem; font-weight: 750; line-height: 1; letter-spacing: -0.06em; pointer-events: none; }
+
+	/* The phone drifts up a little as the day begins to move. */
 	@media (prefers-reduced-motion: no-preference) {
-		.chat-in, .conversation-members, .conversation-typing-status, .conversation-typing, .chat-in .course-icon, .conversation-handover .course-icon { animation-duration: 16s; animation-timing-function: cubic-bezier(0.3, 1.3, 0.6, 1); animation-iteration-count: infinite; }
-		.chat-in { transform-origin: 50% 100%; }
-		.chat-in.outgoing { transform-origin: 100% 100%; }
-		.chat-in.incoming { transform-origin: 0 100%; }
-		.chat-in-1 { animation-name: chat-in-1; }
-		.chat-in-2 { animation-name: chat-in-2; }
-		.chat-in-3 { animation-name: chat-in-3; }
-		.chat-in-4 { animation-name: chat-in-4; }
-		.chat-in-5 { animation-name: chat-in-5; }
-		.chat-in-6 { animation-name: chat-in-6; }
-		.chat-in-2 .course-icon { animation-name: chat-read-2; }
-		.chat-in-3 .course-icon { animation-name: chat-read-3; }
-		.chat-in-6 .course-icon { animation-name: chat-read-6; }
-		.conversation-members { animation-name: chat-members; }
-		.conversation-typing, .conversation-typing-status { animation-name: chat-typing; }
-		.conversation-handover .course-icon { animation-name: chat-pulse; }
-		.conversation-typing span { animation: chat-dot 1s ease-in-out infinite; }
-		.conversation-typing span:nth-child(2) { animation-delay: 0.15s; }
-		.conversation-typing span:nth-child(3) { animation-delay: 0.3s; }
+		@supports (animation-timeline: view()) {
+			.ghost { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 700px; }
+		}
 	}
-	/* Arrival keyframes: hidden until the step's time, pop in, hold, fade out together at 90-95%. */
-	@keyframes chat-in-1 { 0%, 2% { opacity: 0; transform: translateY(8px) scale(0.96); } 4.5%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
-	@keyframes chat-in-2 { 0%, 6% { opacity: 0; transform: translateY(8px) scale(0.96); } 8.5%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
-	@keyframes chat-in-3 { 0%, 15% { opacity: 0; transform: translateY(8px) scale(0.96); } 17.5%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
-	@keyframes chat-in-4 { 0%, 37.5% { opacity: 0; transform: translateY(8px) scale(0.96); } 40%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
-	@keyframes chat-in-5 { 0%, 48% { opacity: 0; transform: translateY(8px) scale(0.96); } 50%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
-	@keyframes chat-in-6 { 0%, 54% { opacity: 0; transform: translateY(8px) scale(0.96); } 56.5%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
-	/* Ticks switch from sent to read about one second after each arrival. */
-	@keyframes chat-read-2 { 0%, 14% { color: var(--course-chat-muted); } 15%, 100% { color: var(--course-chat-read); } }
-	@keyframes chat-read-3 { 0%, 24% { color: var(--course-chat-muted); } 25%, 100% { color: var(--course-chat-read); } }
-	@keyframes chat-read-6 { 0%, 63% { color: var(--course-chat-muted); } 64%, 100% { color: var(--course-chat-read); } }
-	@keyframes chat-typing { 0%, 27% { opacity: 0; } 28.5%, 36.5% { opacity: 1; } 38%, 100% { opacity: 0; } }
-	@keyframes chat-members { 0%, 26.5%, 38.5%, 100% { opacity: 1; } 27.5%, 37.5% { opacity: 0; } }
-	@keyframes chat-pulse { 0%, 7%, 10%, 16%, 19%, 55%, 58%, 100% { transform: none; } 8.5%, 17.5%, 56.5% { transform: scale(1.3); } }
-	@keyframes chat-dot { 0%, 60%, 100% { opacity: 0.45; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
-	.course-jump-nav { border-block: 1px solid var(--rule-2); background: var(--bg-2); }
-	.jump-nav-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 28px; padding-block: 8px; }
-	.jump-nav-inner a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-size: 0.85rem; }
-	.jump-nav-inner a:hover { color: var(--course-accent); }
-	.course-band { padding-block: clamp(64px, 8vw, 108px); border-bottom: 1px solid var(--rule); }
-	.course-tinted { background: var(--bg-2); }
-	.course-section-header { display: grid; align-content: start; gap: 16px; min-width: 0; }
-	.course-section-header > p:not(.course-context) { max-width: 65ch; color: var(--ink-2); line-height: 1.7; }
-	.course-wide-heading { max-width: 760px; margin-bottom: 44px; }
-	.course-scenes-layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); }
-	.course-scene { padding-block: 23px; border-bottom: 1px solid var(--rule-2); }
-	.course-scene:first-child { padding-top: 0; }
-	.course-scene:last-child { border-bottom: 0; padding-bottom: 0; }
-	.scene-time { display: block; margin-bottom: 9px; color: var(--course-accent); font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-	.course-scene p { color: var(--ink-2); line-height: 1.65; }
-	.course-scene strong { color: var(--ink); font-weight: 600; }
-	.course-scenes-note { max-width: 76ch; margin-top: 44px !important; padding-top: 28px; border-top: 1px solid var(--rule-2); color: var(--ink-2); font-size: 1.06rem; line-height: 1.75; }
-	.course-scenes-note strong { color: var(--course-accent); font-weight: 600; }
-	.course-trust-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(36px, 6vw, 80px); align-items: center; }
-	.course-trust-copy { display: grid; gap: 24px; color: var(--ink-2); line-height: 1.7; }
-	.course-trust-copy h2, .course-trust-copy strong { color: var(--ink); }
-	.course-notice { padding: 20px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--ink-2); font-size: 0.91rem; line-height: 1.7; }
-	.umrah-course sup a { padding: 2px 3px; color: var(--course-accent); text-decoration: underline; text-underline-offset: 2px; font-size: 0.75rem; }
-	.course-trust-facts { display: grid; gap: 28px; margin: 0; padding-left: 36px; border-left: 1px solid var(--rule-2); }
-	.course-trust-facts > div { display: grid; gap: 10px; padding-bottom: 28px; border-bottom: 1px solid var(--rule-2); }
-	.course-trust-facts > div:last-child { padding-bottom: 0; border: 0; }
-	.course-trust-facts dt { color: var(--course-gold-text); font-family: var(--serif); font-size: clamp(2.15rem, 3.5vw, 3.1rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-	.course-trust-facts dd { margin: 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.6; }
-	.course-learning-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 48px); align-items: start; }
-	.course-modules { list-style: none; margin: 0; padding: 0; counter-reset: course-module; }
-	.course-modules li { position: relative; padding: 24px 0 24px 44px; border-top: 1px solid var(--rule-2); counter-increment: course-module; }
-	.course-modules li::before { content: counter(course-module, decimal-leading-zero); position: absolute; top: 27px; left: 0; color: var(--course-accent); font-family: var(--mono); font-size: 0.75rem; }
-	.course-modules p { margin-top: 10px; color: var(--ink-2); line-height: 1.65; font-size: 0.96rem; }
-	.course-followup { padding: clamp(22px, 3vw, 32px); border: 1px solid color-mix(in srgb, var(--emerald) 35%, var(--rule)); border-radius: 16px; background: color-mix(in srgb, var(--emerald) 5%, var(--bg-2)); }
-	.course-followup-heading { display: grid; gap: 14px; }
-	.course-followup-heading h3 { font-size: clamp(1.4rem, 2.2vw, 1.7rem); line-height: 1.2; }
-	.course-followup-heading > p:not(.course-context) { color: var(--ink-2); font-size: 0.95rem; }
-	.course-followup-list { position: relative; display: grid; gap: 22px; list-style: none; margin: 30px 0; padding: 0; }
-	.course-followup-list::before { content: ''; position: absolute; left: 25px; top: 12px; bottom: 20px; width: 1px; background: var(--rule-2); }
-	.course-followup-list li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; align-items: start; }
-	.followup-day { padding: 6px 3px; border: 1px solid var(--rule-2); border-radius: 6px; background: var(--bg-2); color: var(--course-accent); font-family: var(--mono); font-size: 0.76rem; font-weight: 500; text-align: center; }
-	.course-followup-list li > div { display: grid; gap: 5px; font-size: 0.94rem; }
-	.course-followup-list strong { font-weight: 600; line-height: 1.5; }
-	.course-followup-list li > div > span { color: var(--ink-3); font-size: 0.84rem; line-height: 1.55; }
-	.course-example-note { padding-top: 20px; border-top: 1px solid var(--rule-2); color: var(--ink-3); font-size: 0.82rem; line-height: 1.65; }
-	.course-campaign-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
-	.course-campaign-example { padding: clamp(22px, 3vw, 32px); border: 1px solid var(--rule-2); border-radius: 16px; background: var(--bg); }
-	.campaign-example-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-	.course-example-label { flex: none; padding: 2px 7px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--course-gold-text); font-size: 0.7rem; }
-	.course-campaign-meta { display: grid; gap: 4px; list-style: none; margin: 16px 0 24px; padding: 0 0 20px; border-bottom: 1px solid var(--rule-2); color: var(--ink-3); font-size: 0.77rem; }
-	.course-campaign-meta strong { color: var(--ink-2); font-weight: 500; }
-	.course-campaign-steps { display: grid; gap: 24px; counter-reset: campaign-step; list-style: none; margin: 0 0 24px; padding: 0; }
-	.course-campaign-steps li { position: relative; padding-left: 40px; counter-increment: campaign-step; }
-	.course-campaign-steps li::before { content: counter(campaign-step); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--rule-2); border-radius: 50%; color: var(--course-accent); font-size: 0.75rem; }
-	.course-campaign-steps li > span { color: var(--course-accent); font-size: 0.78rem; font-weight: 600; }
-	.course-campaign-steps p { margin-top: 7px; color: var(--ink-2); font-size: 0.94rem; line-height: 1.65; }
-	.course-campaign-copy { display: grid; justify-items: start; gap: 24px; color: var(--ink-2); line-height: 1.75; }
-	.course-campaign-copy > p { font-size: 1.08rem; }
-	.course-campaign-copy strong { color: var(--ink); font-weight: 600; }
-	.course-text-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--course-accent); font-size: 0.88rem; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
-	.course-text-link:hover { text-decoration-thickness: 2px; }
-	.course-text-link .course-icon { width: 16px; height: 16px; }
-	.course-campaign-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; list-style: none; margin: 56px 0 0; padding: 0; }
-	.course-campaign-features li { padding: 26px 0; border-top: 1px solid var(--rule-2); }
-	.course-campaign-features h3 { font-size: 1.12rem; }
-	.course-campaign-features p { margin-top: 10px; color: var(--ink-2); font-size: 0.93rem; line-height: 1.7; }
-	.course-fit-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; }
-	.course-fit-panel { padding: 30px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--bg-2); }
-	.course-fit-yes { border-color: color-mix(in srgb, var(--emerald) 35%, var(--rule)); background: color-mix(in srgb, var(--emerald) 5%, var(--bg-2)); }
-	.course-fit-panel h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
-	.course-fit-panel ul { display: grid; gap: 20px; list-style: none; margin: 0; padding: 0; }
-	.course-fit-panel li { display: flex; align-items: flex-start; gap: 12px; color: var(--ink-2); font-size: 0.96rem; line-height: 1.65; }
-	.course-fit-panel li .course-icon { margin-top: 3px; }
-	.course-fit-panel .course-icon { color: var(--ink-3); }
-	.course-fit-yes .course-icon { color: var(--course-accent); }
-	.course-gallery { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; max-width: 940px; }
-	.course-gallery-landscapes { display: grid; gap: 20px; }
-	.course-gallery-photo { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--bg-2); color: var(--ink); font: inherit; cursor: pointer; text-align: left; transition: border-color 180ms ease; }
-	.course-gallery-photo:hover { border-color: var(--course-accent); }
-	.course-gallery-photo figure { margin: 0; }
-	.course-gallery-photo img { display: block; width: 100%; height: auto; }
-	.course-gallery-photo figcaption { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 18px; font-size: 0.87rem; font-weight: 600; }
-	.course-gallery-photo .course-icon { color: var(--course-accent); }
-	.course-offer-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(28px, 5vw, 64px); align-items: start; scroll-margin-top: calc(var(--nav-h) + 24px); }
-	.course-included { display: grid; list-style: none; margin: 0; padding: 0; }
-	.course-included li { display: flex; align-items: flex-start; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--rule-2); font-weight: 500; }
-	.course-included li:first-child { padding-top: 0; }
-	.course-included li .course-icon { margin-top: 3px; color: var(--course-accent); }
-	.course-event-details { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; margin: 28px 0; }
-	.course-event-details dt { margin-bottom: 8px; color: var(--ink-3); font-size: 0.8rem; }
-	.course-event-details dd { margin: 0; font-weight: 600; line-height: 1.5; }
-	.course-event-details dd > span { display: block; margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; font-weight: 400; }
-	.course-payment-note { color: var(--ink-3); font-size: 0.86rem; line-height: 1.7; }
-	.course-offer-summary { padding: 28px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--rule)); border-radius: 16px; background: var(--bg); }
-	.course-summary-product { display: flex; align-items: center; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--rule-2); }
-	.course-summary-product img { flex: none; border-radius: 10px; }
-	.course-summary-product > div { display: grid; gap: 5px; }
-	.course-summary-product strong { font-size: 1.06rem; }
-	.course-summary-product span { color: var(--ink-3); font-size: 0.77rem; line-height: 1.65; }
-	.course-summary-original { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; color: var(--ink-3); font-size: 0.9rem; }
-	.course-summary-total { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-block: 24px 28px; }
-	.course-summary-total > span { color: var(--ink-2); font-size: 0.78rem; font-weight: 600; }
-	.course-summary-total > strong { font-family: var(--serif); font-size: 3.8rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-	.course-summary-total small { margin-right: 4px; font-family: var(--sans); font-size: 1.25rem; letter-spacing: 0; }
-	.course-offer-summary .course-button { width: 100%; }
-	.course-faq-layout { display: grid; grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr); gap: clamp(32px, 5vw, 64px); }
-	.course-faq-list details { border-bottom: 1px solid var(--rule-2); }
-	.course-faq-list details:first-child { border-top: 1px solid var(--rule-2); }
-	.course-faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; padding-block: 22px; list-style: none; font-weight: 600; line-height: 1.5; cursor: pointer; }
-	.course-faq-list summary::-webkit-details-marker { display: none; }
-	.course-faq-list summary:hover, .course-faq-list details[open] summary { color: var(--course-accent); }
-	.faq-plus { color: var(--course-accent); transition: transform 180ms ease; }
-	.course-faq-list details[open] .faq-plus { transform: rotate(45deg); }
-	.course-faq-list details > p { max-width: 65ch; padding: 0 32px 24px 0; color: var(--ink-2); font-size: 0.96rem; line-height: 1.75; }
-	.course-closing { background: color-mix(in srgb, var(--emerald) 7%, var(--bg)); }
-	.course-closing-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 36px 64px; }
-	.course-closing h2 { max-width: 21ch; }
-	.course-closing p { max-width: 60ch; margin-top: 22px; color: var(--ink-2); line-height: 1.75; }
-	.course-sources { padding-block: 40px; background: var(--bg); }
-	.course-sources h2 { margin-bottom: 18px; color: var(--ink-3); font-family: var(--sans); font-size: 0.9rem; font-weight: 600; letter-spacing: 0; }
-	.course-sources ol { display: grid; gap: 10px; margin: 0; padding-left: 20px; color: var(--ink-3); font-size: 0.78rem; line-height: 1.7; }
-	.course-sources a { color: var(--course-accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-	.course-source-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 0.78rem; }
-	.course-mobile-register { display: none; }
-	.course-gallery-dialog { width: min(960px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--bg-2); color: var(--ink); }
-	.course-gallery-dialog::backdrop { background: rgba(4, 12, 8, 0.88); }
-	.gallery-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 22px; border-bottom: 1px solid var(--rule-2); }
-	.gallery-dialog-heading h2 { font-size: 1.2rem; line-height: 1.4; }
-	.course-icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--bg-3); color: var(--ink); cursor: pointer; }
-	.course-icon-button:hover { color: var(--course-accent); border-color: var(--course-accent); }
-	.gallery-dialog-stage { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; }
-	.gallery-dialog-stage img { display: block; min-width: 0; max-width: calc(100% - 112px); max-height: 62dvh; width: auto; height: auto; object-fit: contain; }
-	.gallery-previous .course-icon { transform: rotate(180deg); }
-	.gallery-dialog-footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 18px 22px; border-top: 1px solid var(--rule-2); color: var(--ink-2); font-size: 0.87rem; }
-	.gallery-dialog-footer > span { flex: none; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+	@keyframes drift { to { translate: -40px 70px; } }
+
+	/* Trust and follow-up sequence */
+	.doubts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0; }
+	.doubts div { padding-top: 22px; border-top: 2px solid var(--cs-gold-text); }
+	.doubts dt { font-family: var(--accent-serif); font-style: italic; font-size: clamp(2.2rem, 3.8vw, 3.2rem); line-height: 1.05; color: var(--cs-gold-text); }
+	.doubts dd { margin: 12px 0 0; color: var(--ink-2); line-height: 1.6; }
+	.sequence { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0 clamp(32px, 6vw, 80px); align-items: start; margin-top: clamp(64px, 8vw, 104px); }
+	.sequence-head { position: sticky; top: calc(var(--nav-h) + 32px); grid-row: span 2; }
+	.sequence-head h3 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.08; letter-spacing: -0.03em; }
+	.sequence-head p { margin: 16px 0 0; color: var(--ink-2); line-height: 1.65; }
+	.sequence ol { margin: 0; padding: 0; list-style: none; }
+	.sequence li { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; padding-bottom: 26px; }
+	.sequence li:not(:last-child)::before { content: ''; position: absolute; left: 27px; top: 34px; bottom: 4px; width: 2px; background: color-mix(in srgb, var(--emerald) 45%, transparent); }
+	.sequence li > span { display: grid; place-items: center; height: 30px; border: 1px solid var(--cs-accent); border-radius: 99px; color: var(--cs-accent); font-family: var(--mono); font-size: 0.74rem; font-weight: 700; }
+	.sequence li div { display: grid; gap: 4px; padding-top: 3px; }
+	.sequence strong { line-height: 1.45; }
+	.sequence small { color: var(--ink-3); font-size: 0.86rem; line-height: 1.5; }
+	.sequence > .cs-note { margin-top: 0; padding-top: 18px; border-top: 1px solid var(--rule-2); }
+
+	/* Smart Campaign */
+	.tinted { background: var(--bg-2); }
+	.campaign { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+	.example { padding: clamp(18px, 3vw, 30px); border: 1px solid var(--rule-2); border-radius: 24px; background: var(--bg); }
+	.example-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+	.example-head span { flex: none; padding: 3px 9px; border: 1px solid var(--rule-2); border-radius: 99px; color: var(--cs-gold-text); font-family: var(--mono); font-size: 0.68rem; }
+	.example-meta { margin: 8px 0 22px; color: var(--ink-3); font-size: 0.78rem; }
+	.example ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+	.example li { justify-self: end; width: min(100%, 360px); }
+	.example li > span { display: block; margin-bottom: 5px; color: var(--cs-accent); font-family: var(--mono); font-size: 0.7rem; font-weight: 600; text-align: right; }
+	.example li p { margin: 0; padding: 11px 14px; border-radius: 14px 3px 14px 14px; background: var(--cs-chat-out); color: var(--cs-chat-ink); font-size: 0.9rem; line-height: 1.5; }
+	.features { border-top: 1px solid var(--rule-2); }
+	details { border-bottom: 1px solid var(--rule-2); }
+	summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 60px; padding-block: 14px; list-style: none; font-weight: 700; line-height: 1.45; cursor: pointer; }
+	summary::-webkit-details-marker { display: none; }
+	summary > span { flex: none; color: var(--cs-accent); font-size: 1.5rem; font-weight: 400; line-height: 1; transition: rotate 0.2s; }
+	details[open] summary > span { rotate: 45deg; }
+	details > p { max-width: 62ch; margin: 0; padding-bottom: 20px; color: var(--ink-2); font-size: 0.94rem; line-height: 1.7; }
+	.text-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; color: var(--cs-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+
+	/* Learning and fit */
+	.modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+	.modules li { padding-block: 24px 32px; border-top: 1px solid var(--rule-2); }
+	.modules li > span { color: var(--cs-accent); font-family: var(--mono); font-size: 0.76rem; }
+	.modules h3 { margin-top: 12px; font-size: 1.35rem; line-height: 1.2; }
+	.modules p { margin: 10px 0 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
+	.fit { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 20px; margin-top: 40px; }
+	.fit > div { padding: clamp(22px, 3vw, 34px); border: 1px solid var(--rule-2); border-radius: 24px; }
+	.fit > div:first-child { border-color: color-mix(in srgb, var(--emerald) 45%, transparent); background: color-mix(in srgb, var(--emerald) 7%, transparent); }
+	.fit ul { margin: 18px 0 0; padding: 0; list-style: none; }
+	.fit li { position: relative; padding: 8px 0 8px 30px; color: var(--ink-2); line-height: 1.55; }
+	.fit li::before { position: absolute; left: 0; font-weight: 800; }
+	.yes li::before { content: '✓'; color: var(--cs-accent); }
+	.no li::before { content: '✕'; color: var(--ink-3); }
+
+	/* FAQ */
+	.faq { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+	.faq-list { border-top: 1px solid var(--rule-2); }
+
+	/* Closing is night in both themes. */
+	.closing { padding-block: clamp(80px, 11vw, 150px) 48px; background: radial-gradient(80% 60% at 50% 0%, #1d2547, transparent 70%), #05070f; color: #f5f1e8; text-align: center; --cs-accent: #4ec294; --cs-gold-text: #e8c75a; --ink: #f5f1e8; }
+	.closing-time { margin: 0 0 12px; font-family: var(--serif); font-size: clamp(6rem, 25vw, 19rem); font-weight: 750; line-height: 0.85; letter-spacing: -0.065em; color: #2d3866; font-variant-numeric: tabular-nums; }
+	.closing h2 { max-width: 16ch; margin-inline: auto; }
+	.closing-text { max-width: 48ch; margin: 24px auto 0; color: #c9c4b6; line-height: 1.7; }
+	.tagline { margin: 22px 0 30px; color: #e8c75a; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+	.illustration-note { max-width: 60ch; margin: 72px auto 0; color: #8f93a8; font-size: 0.75rem; line-height: 1.6; }
+
+	.mobile-bar { display: none; }
 
 	@media (max-width: 1050px) {
-		.course-hero-grid { gap: 32px; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
-		.course-hero h1 { font-size: 3rem; }
-		.course-hero-actions { gap: 12px; }
-		.course-original-price { width: 100%; }
-		.course-closing-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; justify-items: start; }
+		.modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	}
 	@media (max-width: 880px) {
-		.announcement-inner { flex-wrap: wrap; justify-content: center; text-align: center; }
-		.course-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-		.course-hero-copy { max-width: 680px; }
-		.course-hero h1 { max-width: 18ch; font-size: clamp(2.7rem, 7vw, 3.8rem); }
-		.course-lede { max-width: 62ch; }
-		.course-conversation { justify-self: center; max-width: 460px; }
-		.course-original-price { width: auto; }
-		.course-scenes-layout, .course-trust-layout, .course-learning-layout, .course-campaign-layout, .course-offer-layout, .course-faq-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-		.course-section-header { max-width: 760px; }
-		.course-trust-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 28px 0 0; border-left: 0; border-top: 1px solid var(--rule-2); }
-		.course-trust-facts > div { padding: 0; border: 0; }
-		.course-trust-facts dt { font-size: 2.2rem; }
-		.course-fit-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-		.course-fit-panel { padding: 24px; }
-		.course-offer-summary { max-width: 520px; width: 100%; }
-		.course-campaign-copy > p { max-width: 65ch; }
-		.course-gallery { gap: 16px; }
-		.course-gallery-landscapes { gap: 16px; }
+		.opening-grid, .sequence, .campaign, .faq, .fit { grid-template-columns: minmax(0, 1fr); }
+		.opening-grid { gap: 56px; }
+		.opening-visual { max-width: 420px; justify-self: center; }
+		.opening-visual > :global(figure) { rotate: 1deg; }
+		.sequence-head { position: static; margin-bottom: 32px; }
+		.doubts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 	}
 	@media (max-width: 600px) {
-		.umrah-course :global(.wrap) { padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
-		:global(body:has(.umrah-course)) { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
-		:global(body:has(.umrah-course) .topbar .lang-text) { display: none; }
-		:global(body:has(.umrah-course) .wa-float-btn) { width: 44px; height: 44px; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: none; }
-		.announcement-inner { gap: 4px; padding-block: 10px; font-size: 0.75rem; }
-		.announcement-inner > span, .announcement-inner time { width: 100%; }
-		.course-hero { padding-block: 40px 48px; }
-		.course-hero h1 { font-size: clamp(2.35rem, 9.5vw, 3.25rem); max-width: 20ch; margin-top: 18px; }
-		.course-context { font-size: 0.8rem; }
-		.umrah-course .course-hero-eyebrow { font-size: 0.72rem; letter-spacing: 0; }
-		.umrah-course .course-lede { margin-top: 22px; font-size: 1rem; line-height: 1.75; }
-		.course-hero-actions { align-items: flex-start; margin-top: 26px; }
-		.course-hero-actions .course-button { width: 100%; }
-		.course-button { font-size: 0.95rem; padding-inline: 18px; }
-		.umrah-course .course-session { margin-top: 10px; font-size: 0.8rem; }
-		.course-benefits { gap: 10px 16px; font-size: 0.77rem; }
-		.course-hero-grid { gap: 32px; }
-		.conversation-messages { padding-inline: 14px; }
-		.conversation-header { padding: 16px 14px; }
-		.course-conversation { font-size: 0.84rem; }
-		.jump-nav-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding-block: 10px; }
-		.jump-nav-inner a { font-size: 0.79rem; }
-		.course-band { padding-block: 56px; }
-		.course-wide-heading { margin-bottom: 32px; }
-		.course-trust-facts { grid-template-columns: minmax(0, 1fr); }
-		.course-trust-facts > div { padding-bottom: 24px; border-bottom: 1px solid var(--rule-2); }
-		.course-trust-facts dt { font-size: 2.8rem; }
-		.course-scenes-note { margin-top: 32px !important; font-size: 1rem; }
-		.course-followup { padding: 22px 18px; }
-		.course-followup-list li { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
-		.course-followup-list::before { left: 23px; }
-		.course-campaign-example { padding: 22px 18px; }
-		.course-campaign-features { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
-		.course-fit-layout { grid-template-columns: minmax(0, 1fr); }
-		.course-gallery { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-		.course-gallery-landscapes { gap: 20px; }
-		.course-gallery-portrait { max-width: 330px; justify-self: center; }
-		.course-event-details { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-		.course-event-details dd > span { display: inline; margin-left: 3px; }
-		.course-offer-summary { padding: 24px; }
-		.course-faq-list summary { gap: 16px; font-size: 0.98rem; }
-		.course-faq-list details > p { padding-right: 0; }
-		.course-closing-inner { gap: 28px; }
-		.course-closing .course-button { width: 100%; }
-		.course-source-foot { display: grid; gap: 10px; }
-		.course-mobile-register { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: fixed; inset: auto 0 0; z-index: 40; padding: 12px max(76px, calc(env(safe-area-inset-right, 0px) + 60px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--rule-2); background: var(--bg); }
-		.course-mobile-register > div { display: grid; gap: 3px; flex: none; line-height: 1.2; }
-		.course-mobile-register strong { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; }
-		.course-mobile-register > div > span { font-size: 0.68rem; color: var(--ink-3); }
-		.course-mobile-register .course-button { flex: 1; min-width: 0; min-height: 48px; padding: 12px; font-size: 0.8rem; }
-		.gallery-dialog-heading { gap: 12px; padding: 14px; }
-		.gallery-dialog-heading h2 { font-size: 1.05rem; }
-		.gallery-dialog-stage { position: relative; padding: 12px; min-height: 200px; }
-		.gallery-dialog-stage img { max-width: 100%; margin-inline: auto; max-height: 58dvh; }
-		.gallery-dialog-stage .course-icon-button { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); }
-		.gallery-dialog-stage .gallery-previous { right: auto; left: 16px; }
-		.gallery-dialog-footer { gap: 16px; padding: 14px; font-size: 0.8rem; }
+		.cs :global(.wrap) { padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+		:global(body:has(.cs)) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+		:global(body:has(.cs) .topbar .lang-text) { display: none; }
+		:global(body:has(.cs) .wa-float-btn) { width: 44px; height: 44px; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(15px + env(safe-area-inset-bottom, 0px)); box-shadow: none; }
+		.opening { padding-top: 24px; }
+		.opening .cs-stamp { margin-bottom: 12px; font-size: 0.68rem; }
+		h1 { font-size: clamp(2.15rem, 10.3vw, 3.4rem); }
+		.standfirst { margin-top: 18px; }
+		.opening-cta { margin-top: 22px; gap: 10px; }
+		.opening-cta :global(.cs-button), .closing :global(.cs-button) { width: 100%; }
+		.opening-cta p { width: 100%; text-align: center; font-size: 0.8rem; }
+		.opening-cta p span { display: inline-block; margin-left: 8px; white-space: nowrap; }
+		.bonus { margin-top: 6px; text-align: center; font-size: 0.78rem; }
+		.ghost { font-size: 5rem; margin-bottom: -16px; }
+		.modules { grid-template-columns: minmax(0, 1fr); }
+		.modules li { display: grid; grid-template-columns: 34px minmax(0, 1fr); padding-block: 18px; }
+		.modules li > span { grid-row: span 2; padding-top: 3px; }
+		.modules h3 { margin: 0; font-size: 1.15rem; }
+		.modules p { margin-top: 6px; }
+		.mobile-bar { display: flex; align-items: center; gap: 14px; position: fixed; inset: auto 0 0; z-index: 40; padding: 10px 70px calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--rule-2); background: var(--bg); transition: translate 0.3s ease, visibility 0.3s; }
+		.mobile-bar.hidden { translate: 0 100%; visibility: hidden; }
+		.mobile-bar > div { display: grid; flex: none; line-height: 1.2; }
+		.mobile-bar strong { font-family: var(--serif); font-size: 1.45rem; }
+		.mobile-bar span { color: var(--ink-3); font-size: 0.72rem; }
+		.mobile-bar .cs-button { flex: 1; min-width: 0; min-height: 48px; padding: 10px; font-size: 0.9rem; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.course-button, .course-gallery-photo, .faq-plus { transition: none; }
+		.cs :global(.cs-button), .cs-arrow, summary > span, .mobile-bar { transition: none; }
 	}
 </style>

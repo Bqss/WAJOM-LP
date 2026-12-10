@@ -126,8 +126,8 @@
 	description={copy('Untuk pemilik perniagaan, seller dan admin group di Malaysia: setting sekali, mesej harian ke group WhatsApp berjalan automatik. Kelas online melalui Zoom, RM30, bonus 1.5 juta Token AI dan rakaman kelas.', 'For business owners, sellers and group admins in Malaysia: set it up once, and your daily WhatsApp group messages run automatically. Online class via Zoom, RM30, with 1.5 million bonus AI tokens and the class recording.')}
 	keywords="kelas smart campaign, agent ai wajom, group whatsapp, mesej automatik whatsapp, smart campaign, agent ai, pemilik perniagaan, peniaga online, admin group whatsapp, follow-up whatsapp, ai automation, kursus wajom"
 	canonical="https://wajom.co/course"
-	ogImage="https://wajom.co/logo.png"
-	ogImageAlt="Wajom — Kelas Setting Smart Campaign & Agent AI"
+	ogImage="https://wajom.co/og-course.jpg"
+	ogImageAlt="Dari 7:30 pagi ke 11:42 malam, semua tunggu anda. Kelas Setting Smart Campaign & Agent AI Wajom, RM30, 13 Dis 2026"
 	jsonLd={courseJsonLd}
 />
 

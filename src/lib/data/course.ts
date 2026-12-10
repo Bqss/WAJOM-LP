@@ -12,13 +12,14 @@ export const ACTIVE_COURSE = {
 	whatsappGroupUrl: 'https://chat.whatsapp.com/GYda0SbyD3hKCBqOlZ5vx1',
 	price: 30,
 	bonusTokens: 1_500_000,
-	sessionDateShort: '28 Nov 2026',
-	sessionDateTime: '2026-11-28T09:00:00+08:00',
+	sessionDateShort: '13 Dis 2026',
+	sessionDateShortEn: '13 Dec 2026',
+	sessionDateTime: '2026-12-13T09:00:00+08:00',
 	sessionTime: '9:00 AM – 11:00 AM',
-	sessionDateMs: 'Sabtu, 28 November 2026',
-	sessionDateEn: 'Saturday, 28 November 2026',
-	sessionDayShortMs: 'Sabtu, 28 Nov 2026',
-	sessionDayShortEn: 'Saturday, 28 Nov 2026',
-	sessionInfoMs: 'Sabtu, 28 November 2026 (9:00 AM – 11:00 AM)',
-	sessionInfoEn: 'Saturday, 28 November 2026 (9:00 AM – 11:00 AM)'
+	sessionDateMs: 'Ahad, 13 Disember 2026',
+	sessionDateEn: 'Sunday, 13 December 2026',
+	sessionDayShortMs: 'Ahad, 13 Dis 2026',
+	sessionDayShortEn: 'Sunday, 13 Dec 2026',
+	sessionInfoMs: 'Ahad, 13 Disember 2026 (9:00 AM – 11:00 AM)',
+	sessionInfoEn: 'Sunday, 13 December 2026 (9:00 AM – 11:00 AM)'
 } as const;

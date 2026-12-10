@@ -100,7 +100,7 @@
 <a href="/checkout" class="announce-bar">
 	<span class="announce-dot"></span>
 	<span class="announce-text">
-		<strong>{t('home.announcement')}</strong> — Live Zoom, {ACTIVE_COURSE.sessionDateShort}, {ACTIVE_COURSE.sessionTime}. RM{ACTIVE_COURSE.price} + {ACTIVE_COURSE.bonusTokens / 1_000_000}M AI Token.
+		<strong>{t('home.announcement')}</strong> — Live Zoom, {locale.current === 'en' ? ACTIVE_COURSE.sessionDateShortEn : ACTIVE_COURSE.sessionDateShort}, {ACTIVE_COURSE.sessionTime}. RM{ACTIVE_COURSE.price} + {ACTIVE_COURSE.bonusTokens / 1_000_000}M AI Token.
 	</span>
 	<span class="announce-cta">{t('home.registerNow')} <ArrowRightIcon size={14} weight="bold" /></span>
 </a>

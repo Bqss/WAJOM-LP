@@ -52,7 +52,9 @@
 					<div><dt>{copy('Tarikh', 'Date')}</dt><dd><time datetime={ACTIVE_COURSE.sessionDateTime}>{copy(ACTIVE_COURSE.sessionDateMs, ACTIVE_COURSE.sessionDateEn)}</time></dd></div>
 					<div><dt>{copy('Masa (Malaysia)', 'Time (Malaysia)')}</dt><dd>{copy('9:00 – 11:00 pagi, Zoom', '9:00 – 11:00 am, Zoom')}</dd></div>
 				</dl>
-				{#if now !== null}
+				{#if !ACTIVE_COURSE.registrationOpen}
+					<p class="passed">{copy('Pendaftaran untuk kelas ini sudah ditutup.', 'Registration for this class is now closed.')}</p>
+				{:else if now !== null}
 					{#if now < start}
 						<div class="countdown">
 							<span class="label">{copy('Kelas bermula dalam', 'Class starts in')}</span>
@@ -71,12 +73,17 @@
 				{/if}
 			</div>
 			<div class="bottom">
-				<div class="price">
-					<span>{copy('Harga asal', 'Original price')} <s>RM200</s></span>
-					<strong><small>RM</small>{ACTIVE_COURSE.price}</strong>
-				</div>
-				<a href="/checkout" class="cs-button">{copy('Daftar sekarang', 'Register now')} <span aria-hidden="true">→</span></a>
-				<p>{copy('Pembayaran di wajom.co/checkout. Tidak perlu melanggan sistem Wajom.', 'Payment at wajom.co/checkout. No Wajom subscription is required.')}</p>
+				{#if ACTIVE_COURSE.registrationOpen}
+					<div class="price">
+						<span>{copy('Harga asal', 'Original price')} <s>RM200</s></span>
+						<strong><small>RM</small>{ACTIVE_COURSE.price}</strong>
+					</div>
+					<a href="/checkout" class="cs-button">{copy('Daftar sekarang', 'Register now')} <span aria-hidden="true">→</span></a>
+					<p>{copy('Pembayaran di wajom.co/checkout. Tidak perlu melanggan sistem Wajom.', 'Payment at wajom.co/checkout. No Wajom subscription is required.')}</p>
+				{:else}
+					<span class="cs-closed" role="status">{copy('Pendaftaran ditutup', 'Registration closed')}</span>
+					<a href="https://wa.me/60108102455?text=Hi%20saya%20nak%20tanya%20tentang%20kelas%20Wajom" target="_blank" rel="noopener" class="cs-button">{copy('Tanya kami di WhatsApp', 'Ask us on WhatsApp')}</a>
+				{/if}
 			</div>
 		</aside>
 	</div>
@@ -108,7 +115,8 @@
 	.price > span { color: var(--ink-3); font-size: 0.88rem; }
 	.price strong { font-family: var(--serif); font-size: clamp(4.4rem, 9vw, 6rem); font-weight: 750; line-height: 0.8; letter-spacing: -0.06em; }
 	.price small { margin-right: 6px; font-family: var(--sans); font-size: 1.4rem; letter-spacing: 0; }
-	.bottom :global(.cs-button) { width: 100%; }
+	.bottom :global(.cs-button), .bottom :global(.cs-closed) { width: 100%; }
+	.bottom :global(.cs-closed) { margin-bottom: 12px; }
 	.bottom p { margin: 14px 0 0; color: var(--ink-3); font-size: 0.76rem; line-height: 1.6; text-align: center; }
 
 	@media (max-width: 880px) {

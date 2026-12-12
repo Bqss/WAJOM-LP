@@ -71,11 +71,15 @@
 		[['Adakah Wajom akan setup sistem untuk perniagaan saya?', 'Will Wajom set up the system for my business?'], ['Ini kelas, bukan servis setup. Anda belajar setting Smart Campaign dan Agent AI untuk perniagaan anda sendiri, termasuk mesej harian ke group WhatsApp dan urutan Yakin Sebelum Transfer dalam sesi khusus follow-up.', 'This is a class, not a setup service. You learn to set up Smart Campaign and Agent AI for your own business, including daily group messages and the Confidence Before Payment sequence in the follow-up session.']],
 		[['Perniagaan saya kecil. Masih berbaloi?', 'My business is small. Is it still worthwhile?'], ['Perniagaan yang adminnya sedikit paling terasa beban follow-up manual dan mesej harian. Kelas ini bantu anda faham cara Smart Campaign menghantar ikut jadual dan Agent AI menjawab prospek, lalu menyerahkan yang sudah sedia kepada anda.', 'Businesses with few admins feel manual follow-ups and daily messages most. This class shows how Smart Campaign sends on schedule and Agent AI answers prospects, then hands the ready ones to you.']],
 		[['Bila dan di mana kelas berlangsung?', 'When and where is the class?'], [`Secara live melalui Zoom, ${ACTIVE_COURSE.sessionDateMs}, jam 9:00 hingga 11:00 pagi (waktu Malaysia).`, `Live on Zoom, ${ACTIVE_COURSE.sessionDateEn}, 9:00 to 11:00 am (Malaysia time).`]],
-		[['Bagaimana cara mendaftar?', 'How do I register?'], [`Tekan butang Daftar Kelas dan lengkapkan pembayaran RM${ACTIVE_COURSE.price} di wajom.co/checkout.`, `Press Register for the Class and complete your RM${ACTIVE_COURSE.price} payment at wajom.co/checkout.`]]
+		[['Bagaimana cara mendaftar?', 'How do I register?'], ACTIVE_COURSE.registrationOpen
+			? [`Tekan butang Daftar Kelas dan lengkapkan pembayaran RM${ACTIVE_COURSE.price} di wajom.co/checkout.`, `Press Register for the Class and complete your RM${ACTIVE_COURSE.price} payment at wajom.co/checkout.`] as const
+			: ['Pendaftaran untuk kelas ini sudah ditutup. Hubungi kami di WhatsApp jika anda ada pertanyaan.', 'Registration for this class is now closed. Contact us on WhatsApp if you have any questions.'] as const]
 	] as const;
 
 	const sessionDay = $derived(copy(ACTIVE_COURSE.sessionDayShortMs, ACTIVE_COURSE.sessionDayShortEn));
 	const registerLabel = $derived(copy('Daftar Kelas', 'Register for the Class'));
+	const closedLabel = $derived(copy('Pendaftaran ditutup', 'Registration closed'));
+	const askLabel = $derived(copy('Tanya kami di WhatsApp', 'Ask us on WhatsApp'));
 	const className = $derived(copy(ACTIVE_COURSE.displayNameMs, ACTIVE_COURSE.displayNameEn));
 	const bonusTokensLabel = $derived(`${ACTIVE_COURSE.bonusTokens / 1_000_000} ${copy('juta Token AI', 'million AI tokens')}`);
 
@@ -112,7 +116,8 @@
 		provider: { '@type': 'Organization', name: 'Wajom Academy', url: 'https://wajom.co' },
 		offers: {
 			'@type': 'Offer', price: String(ACTIVE_COURSE.price), priceCurrency: 'MYR',
-			url: 'https://wajom.co/checkout'
+			availability: ACTIVE_COURSE.registrationOpen ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+			url: ACTIVE_COURSE.registrationOpen ? 'https://wajom.co/checkout' : 'https://wajom.co/course'
 		},
 		hasCourseInstance: {
 			'@type': 'CourseInstance', courseMode: 'online', startDate: ACTIVE_COURSE.sessionDateTime,
@@ -132,7 +137,14 @@
 />
 
 {#snippet cta()}
-	<a href="/checkout" class="cs-button">{registerLabel} · RM{ACTIVE_COURSE.price} <span class="cs-arrow" aria-hidden="true">→</span></a>
+	{#if ACTIVE_COURSE.registrationOpen}
+		<a href="/checkout" class="cs-button">{registerLabel} · RM{ACTIVE_COURSE.price} <span class="cs-arrow" aria-hidden="true">→</span></a>
+	{:else}
+		<div class="cta-closed">
+			<span class="cs-closed" role="status">{closedLabel}</span>
+			<a href="https://wa.me/60108102455?text=Hi%20saya%20nak%20tanya%20tentang%20kelas%20Wajom" target="_blank" rel="noopener" class="cs-button">{askLabel}</a>
+		</div>
+	{/if}
 {/snippet}
 
 <div class="cs" bind:this={page}>
@@ -150,7 +162,7 @@
 				<p class="standfirst">{copy('Belajar setting sekali, supaya peringatan sampai ke setiap group ikut jadual dan prospek dijawab walaupun anda dah tidur.', 'Learn to set it up once, so reminders reach every group on schedule and prospects get answers even after you are asleep.')}</p>
 				<div class="opening-cta" bind:this={heroCta}>
 					{@render cta()}
-					<p><time datetime={ACTIVE_COURSE.sessionDateTime}>{sessionDay} · {copy('9–11 pagi', '9–11 am')}</time> · Zoom<span>{copy('Harga asal', 'Original price')} <s>RM200</s></span></p>
+					<p><time datetime={ACTIVE_COURSE.sessionDateTime}>{sessionDay} · {copy('9–11 pagi', '9–11 am')}</time> · Zoom{#if ACTIVE_COURSE.registrationOpen}<span>{copy('Harga asal', 'Original price')} <s>RM200</s></span>{/if}</p>
 				</div>
 				<p class="bonus">{copy('Bonus:', 'Bonus:')} {bonusTokensLabel} + {copy('rakaman kelas', 'the class recording')}</p>
 			</div>
@@ -276,9 +288,14 @@
 		</div>
 	</section>
 
-	<div class="mobile-bar" class:hidden={barHidden} role="region" aria-label={registerLabel}>
-		<div><strong>RM{ACTIVE_COURSE.price}</strong><span><s>RM200</s></span></div>
-		<a href="/checkout" class="cs-button">{registerLabel}</a>
+	<div class="mobile-bar" class:hidden={barHidden} class:closed={!ACTIVE_COURSE.registrationOpen} role="region" aria-label={ACTIVE_COURSE.registrationOpen ? registerLabel : closedLabel}>
+		{#if ACTIVE_COURSE.registrationOpen}
+			<div><strong>RM{ACTIVE_COURSE.price}</strong><span><s>RM200</s></span></div>
+			<a href="/checkout" class="cs-button">{registerLabel}</a>
+		{:else}
+			<div><strong>{closedLabel}</strong></div>
+			<a href="https://wa.me/60108102455?text=Hi%20saya%20nak%20tanya%20tentang%20kelas%20Wajom" target="_blank" rel="noopener" class="cs-button">{askLabel}</a>
+		{/if}
 	</div>
 </div>
 
@@ -327,6 +344,9 @@
 	.cs :global(.cs-head > p:last-child) { max-width: 58ch; margin: 22px 0 0; color: var(--ink-2); line-height: 1.7; }
 	.cs :global(.cs-button) { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 14px 28px; border-radius: 999px; background: var(--gold); color: var(--cta-ink); font-size: 1.05rem; font-weight: 800; line-height: 1.3; text-align: center; transition: background-color 0.18s; }
 	.cs :global(.cs-button:hover) { background: var(--gold-2); }
+	.cs :global(.cs-closed) { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 28px; border: 2px solid var(--rule-2); border-radius: 999px; color: var(--ink-3); font-size: 1.05rem; font-weight: 800; line-height: 1.3; text-align: center; cursor: not-allowed; }
+	.cta-closed { display: flex; flex-wrap: wrap; align-items: center; justify-content: inherit; gap: 12px; }
+	.closing .cta-closed { justify-content: center; }
 	.cs-arrow { transition: translate 0.18s; }
 	.cs :global(.cs-button:hover .cs-arrow) { translate: 4px 0; }
 	.cs-note { margin: 24px 0 0; color: var(--ink-3); font-size: 0.82rem; line-height: 1.65; }
@@ -444,7 +464,7 @@
 		h1 { font-size: clamp(2.15rem, 10.3vw, 3.4rem); }
 		.standfirst { margin-top: 18px; }
 		.opening-cta { margin-top: 22px; gap: 10px; }
-		.opening-cta :global(.cs-button), .closing :global(.cs-button) { width: 100%; }
+		.opening-cta :global(.cs-button), .closing :global(.cs-button), .cta-closed, .cs-closed { width: 100%; }
 		.opening-cta p { width: 100%; text-align: center; font-size: 0.8rem; }
 		.opening-cta p span { display: inline-block; margin-left: 8px; white-space: nowrap; }
 		.bonus { margin-top: 6px; text-align: center; font-size: 0.78rem; }
@@ -458,6 +478,7 @@
 		.mobile-bar.hidden { translate: 0 100%; visibility: hidden; }
 		.mobile-bar > div { display: grid; flex: none; line-height: 1.2; }
 		.mobile-bar strong { font-family: var(--serif); font-size: 1.45rem; }
+		.mobile-bar.closed > div strong { font-size: 1.05rem; }
 		.mobile-bar span { color: var(--ink-3); font-size: 0.72rem; }
 		.mobile-bar .cs-button { flex: 1; min-width: 0; min-height: 48px; padding: 10px; font-size: 0.9rem; }
 	}

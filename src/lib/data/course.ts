@@ -10,6 +10,8 @@ export const ACTIVE_COURSE = {
 	displayNameEn: 'Wajom Smart Campaign & Agent AI Setup Class',
 	// Joined by the WhatsApp group CTAs on register, checkout and result pages.
 	whatsappGroupUrl: 'https://chat.whatsapp.com/GYda0SbyD3hKCBqOlZ5vx1',
+	// Set to true to reopen registration on the /course page (all CTAs, FAQ and JSON-LD follow).
+	registrationOpen: false,
 	price: 30,
 	bonusTokens: 1_500_000,
 	sessionDateShort: '13 Dis 2026',

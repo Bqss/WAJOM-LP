@@ -55,7 +55,8 @@
 				<ul class="footer-nav-vertical">
 					<li><a href="/privacy-policy">Polisi Privasi</a></li>
 					<li><a href="/term-of-service">Terma Perkhidmatan</a></li>
-					<li><a href="/cancelation-policy">Polisi Pembatalan</a></li>
+					<li><a href="/cancelation-policy">Polisi Pembatalan &amp; Bayaran Balik (Refund)</a></li>
+					<li><a href="/shipping-return-policy">Polisi Penghantaran &amp; Pemulangan</a></li>
 					<li><a href="/detail-of-service">Butiran Perkhidmatan</a></li>
 				</ul>
 			</div>
@@ -97,14 +98,16 @@
 
 		<div class="footer-bottom">
 			<div class="footer-copy">
-				&copy; 2025 Wajom by RAED LAB SDN. BHD. Hak Cipta Terpelihara.
+				&copy; 2026 Wajom by RAED LAB SDN. BHD. Hak Cipta Terpelihara.
 			</div>
 			<div class="footer-legal">
 				<a href="/privacy-policy">Polisi Privasi</a>
 				<span class="sep">•</span>
 				<a href="/term-of-service">Terma Perkhidmatan</a>
 				<span class="sep">•</span>
-				<a href="/cancelation-policy">Polisi Pembatalan</a>
+				<a href="/cancelation-policy">Polisi Refund</a>
+				<span class="sep">•</span>
+				<a href="/shipping-return-policy">Penghantaran &amp; Pemulangan</a>
 				<span class="sep">•</span>
 				<a href="/detail-of-service">Butiran Perkhidmatan</a>
 			</div>

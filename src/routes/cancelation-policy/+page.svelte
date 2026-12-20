@@ -3,7 +3,7 @@
 </script>
 
 <SEO
-	title="Polisi Pembatalan & Pemulangan — Wajom!"
+	title="Polisi Pembatalan & Bayaran Balik (Refund) — Wajom!"
 	description="Polisi pembatalan langganan dan terma pemulangan wang rasmi (30-Day Money Back Guarantee) Wajom WhatsApp Automation."
 	keywords="polisi pembatalan wajom, refund policy wajom, terma langganan wajom, money back guarantee"
 	canonical="https://wajom.co/cancelation-policy"
@@ -14,7 +14,7 @@
 <main class="wrap">
 	<section class="policy-hero">
 		<span class="badge-tag">Jaminan Kepuasan</span>
-		<h1>Polisi Pembatalan &amp; Pemulangan</h1>
+		<h1>Polisi Pembatalan &amp; Bayaran Balik (Refund)</h1>
 		<p class="meta">Kemaskini Terakhir: 1 Januari 2025 · Jaminan 30-Day Money Back Guarantee</p>
 	</section>
 

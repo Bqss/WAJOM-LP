@@ -87,7 +87,7 @@
 				Anda berhak untuk mengakses, mengemaskini, atau meminta pemadaman data peribadi anda pada
 				bila-bila masa. Jika anda mempunyai sebarang soalan mengenai Polisi Privasi ini, sila hubungi
 				pasukan sokongan kami melalui e-mail <strong>support@wajom.co</strong> atau WhatsApp di
-				<strong>+62 856 789 2460</strong>.
+				<strong>+60 10-810 2455</strong>.
 			</p>
 		</div>
 	</section>

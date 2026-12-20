@@ -4,6 +4,7 @@
 	import { PUBLIC_API_BASE_URL } from '$env/static/public';
 	import SEO from '$lib/components/SEO.svelte';
 	import { ACTIVE_COURSE } from '$lib/data/course';
+	import { trackPurchase } from '$lib/tracking';
 	let orderId = $state('');
 	let statusId = $state('');
 
@@ -56,6 +57,14 @@
 				if (json.success && json.data) {
 					participantData = json.data;
 					isNotFound = false;
+					if (statusId === '1' || statusId === 'success' || statusId === 'paid' || json.data.status === 'Paid') {
+						trackPurchase({
+							orderId: json.data.registration_id || orderId,
+							itemId: ACTIVE_COURSE.slug,
+							itemName: json.data.package_name || ACTIVE_COURSE.packageName,
+							value: Number(json.data.amount) || ACTIVE_COURSE.price
+						});
+					}
 				} else {
 					isNotFound = true;
 				}

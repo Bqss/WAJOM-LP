@@ -1,8 +1,18 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import SEO from '$lib/components/SEO.svelte';
 	import { locale, t } from '$lib/i18n.svelte';
+	import { trackViewContent } from '$lib/tracking';
 
 	let isYearly = $state(false);
+
+	onMount(() => {
+		trackViewContent({
+			contentCategory: 'pricing',
+			contentName: 'Wajom Subscription Pricing',
+			contentIds: ['free_trial', '1_wa', '3_wa', '5_wa']
+		});
+	});
 
 	function copy(ms: string, en: string): string {
 		return locale.current === 'en' ? en : ms;

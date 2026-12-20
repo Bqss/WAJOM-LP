@@ -4,6 +4,7 @@
 	import { PUBLIC_API_BASE_URL } from '$env/static/public';
 	import SEO from '$lib/components/SEO.svelte';
 	import { ACTIVE_COURSE } from '$lib/data/course';
+	import { trackPurchase } from '$lib/tracking';
 	let orderId = $state('');
 	let isLoading = $state(true);
 	let participantData = $state<{
@@ -57,6 +58,12 @@
 				const json = await res.json();
 				if (json.success && json.data) {
 					participantData = json.data;
+					trackPurchase({
+						orderId: json.data.registration_id || orderId,
+						itemId: ACTIVE_COURSE.slug,
+						itemName: json.data.package_name || ACTIVE_COURSE.packageName,
+						value: Number(json.data.amount) || ACTIVE_COURSE.price
+					});
 				}
 			}
 		} catch (err: any) {

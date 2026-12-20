@@ -1600,8 +1600,13 @@ section {
 }
 
 .legal-card ul {
+  list-style: disc;
   padding-left: 20px;
   margin: 12px 0;
+}
+
+.legal-card li::marker {
+  color: var(--emerald-2);
 }
 
 .legal-card li {

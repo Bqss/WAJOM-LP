@@ -50,7 +50,7 @@ export const faqs = [
 	{ ...faqsMs[1], q: 'Is Wajom safe to use with WhatsApp Business?', a: 'Yes. Wajom follows WhatsApp guidelines and uses the official WhatsApp Business API. Thousands of business owners use it without issues.' },
 	{ ...faqsMs[2], q: 'Can I customise messages and campaigns for my business?', a: 'Completely. You control every message, campaign flow and brand detail: set the tone of voice, add your company logo and build industry-specific campaigns.' },
 	{ ...faqsMs[3], q: 'What if I am not tech-savvy?', a: 'Wajom is designed for everyone. The interface is drag-and-drop, with complete training and 24/7 support throughout the journey.' },
-	{ ...faqsMs[4], q: 'Is there a trial period or money-back guarantee?', a: 'Yes. We offer a 30-day money-back guarantee. If you are not satisfied within 30 days, we refund 100% without questions.' },
+	{ ...faqsMs[4], q: 'Is there a trial period or money-back guarantee?', a: 'Yes. We offer a 30-day money-back guarantee. If you are not satisfied with your plan within 30 days, we refund 100% without questions. Full details are in our Refund Policy (wajom.co/refund-policy).' },
 	{ ...faqsMs[5], q: 'How many prospects can I handle?', a: 'There is no limit. The system scales with your business, from 100 to 100,000 prospects with the same efficiency.' }
 ];
 

@@ -7,14 +7,15 @@
 
 	// Promo ends 1 Jan 2027, 23:59 Malaysia time (UTC+8)
 	const END_DATE = new Date('2027-01-01T23:59:59+08:00');
-	const CHECKOUT_BASE = 'https://portal.wajom.co/checkout';
+	const CHECKOUT_URL = 'https://portal.wajom.co/checkout';
 
 	type Coupon = {
 		code: string;
+		// Yearly plan in the portal that this coupon is restricted to
+		planId: string;
 		percent: number;
 		pkg: string;
 		normal: number;
-		planId: string;
 		featured?: boolean;
 		badge?: { ms: string; en: string };
 		who: { ms: string; en: string };
@@ -24,10 +25,10 @@
 	const coupons: Coupon[] = [
 		{
 			code: '20OFF',
+			planId: 'b7288daa-d000-4ce9-9045-17ddf7ba4621',
 			percent: 20,
 			pkg: '1 WA',
 			normal: 499,
-			planId: 'b7288daa-d000-4ce9-9045-17ddf7ba4621',
 			badge: { ms: 'UNTUK SOLO', en: 'FOR SOLO SELLERS' },
 			who: {
 				ms: 'Untuk anda yang urus sendiri satu nombor WhatsApp perniagaan.',
@@ -36,10 +37,10 @@
 		},
 		{
 			code: '25OFF',
+			planId: '84ea61dc-cdfa-40fe-adcd-1e1fbc633741',
 			percent: 25,
 			pkg: '3 WA',
 			normal: 899,
-			planId: '84ea61dc-cdfa-40fe-adcd-1e1fbc633741',
 			badge: { ms: 'UNTUK PASUKAN', en: 'FOR TEAMS' },
 			who: {
 				ms: 'Untuk anda yang ada team jualan, CS atau lebih dari satu nombor.',
@@ -48,10 +49,10 @@
 		},
 		{
 			code: '35OFF',
+			planId: '351bd8cb-5993-442d-9acb-c71b920c4c32',
 			percent: 35,
 			pkg: '5 WA',
 			normal: 1499,
-			planId: '351bd8cb-5993-442d-9acb-c71b920c4c32',
 			featured: true,
 			badge: { ms: 'JIMAT PALING BANYAK', en: 'BIGGEST SAVING' },
 			who: {
@@ -61,8 +62,8 @@
 		}
 	];
 
-	// Checkout opens the yearly plan with the coupon already applied
-	const checkoutUrl = (c: Coupon) => `${CHECKOUT_BASE}?planid=${c.planId}&coupons=${c.code}`;
+	// Opens the portal checkout with the plan selected and the coupon applied
+	const checkoutUrl = (c: Coupon) => `${CHECKOUT_URL}?planid=${c.planId}&coupons=${c.code}`;
 	const priceAfter = (c: Coupon) => Math.round(c.normal * (100 - c.percent)) / 100;
 	const perMonth = (c: Coupon) => (priceAfter(c) / 12).toFixed(2);
 	const rm = (n: number) => n.toFixed(2).replace(/\.00$/, '');
@@ -263,7 +264,7 @@
 		<div class="section-title-block">
 			<span class="eyebrow-pill gold">{copy('KUPON YEAR END SALES', 'YEAR END SALES COUPONS')}</span>
 			<h2>{copy('Pilih kupon yang sesuai dengan', 'Pick the coupon that fits')} <em>{copy('perniagaan anda.', 'your business.')}</em></h2>
-			<p>{copy('Klik Checkout, dan pakej Yearly serta kupon terus dipilih untuk anda. Tiada kod untuk ditaip.', 'Click Checkout, and the Yearly plan and coupon are picked for you. No code to type.')}</p>
+			<p>{copy('Klik Checkout sahaja. Pakej Yearly dan kupon terus dimasukkan untuk anda.', 'Just click Checkout. Your Yearly plan and coupon are filled in for you.')}</p>
 		</div>
 
 		<div class="coupon-grid">
@@ -320,17 +321,17 @@
 			<li>
 				<span class="step-num">01</span>
 				<h3>{copy('Pilih kupon', 'Pick a coupon')}</h3>
-				<p>{copy('Pilih kupon ikut bilangan nombor WhatsApp anda, kemudian klik Checkout.', 'Pick the coupon that matches how many WhatsApp numbers you run, then click Checkout.')}</p>
+				<p>{copy('Pilih 1 WA, 3 WA atau 5 WA ikut bilangan nombor WhatsApp perniagaan anda.', 'Choose 1 WA, 3 WA or 5 WA to match how many business WhatsApp numbers you have.')}</p>
 			</li>
 			<li>
 				<span class="step-num">02</span>
-				<h3>{copy('Log masuk atau daftar', 'Log in or sign up')}</h3>
-				<p>{copy('Halaman checkout terbuka dengan pakej Yearly yang betul dan kupon sudah dimasukkan.', 'The checkout page opens with the right Yearly plan and the coupon already applied.')}</p>
+				<h3>{copy('Klik Checkout', 'Click Checkout')}</h3>
+				<p>{copy('Pakej Yearly sudah dipilih dan harga sudah ditolak kupon. Tak perlu salin atau tampal kod.', 'The Yearly plan is already selected and the coupon already taken off the price. No code to copy or paste.')}</p>
 			</li>
 			<li>
 				<span class="step-num">03</span>
-				<h3>{copy('Semak & bayar', 'Review & pay')}</h3>
-				<p>{copy('Pastikan harga diskaun tertera, kemudian bayar. Kalau kupon tak muncul, tampal kod secara manual.', 'Check that the discounted price shows, then pay. If the coupon does not appear, paste the code manually.')}</p>
+				<h3>{copy('Isi maklumat & bayar', 'Fill in your details & pay')}</h3>
+				<p>{copy('Masukkan nama, nombor WhatsApp dan email, kemudian teruskan ke bayaran.', 'Enter your name, WhatsApp number and email, then continue to payment.')}</p>
 			</li>
 		</ol>
 	</div>

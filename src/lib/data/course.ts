@@ -25,3 +25,17 @@ export const ACTIVE_COURSE = {
 	sessionInfoMs: 'Ahad, 13 Disember 2026 (9:00 AM – 11:00 AM)',
 	sessionInfoEn: 'Sunday, 13 December 2026 (9:00 AM – 11:00 AM)'
 } as const;
+
+// The free class promoted on the /course page. Joining happens in the WhatsApp
+// group, not through checkout, so it stays separate from ACTIVE_COURSE.
+export const FREE_CLASS = {
+	// Joined by every CTA on the /course page.
+	whatsappGroupUrl: 'https://chat.whatsapp.com/G1KJx7dhfGE1DvCRczUa6o',
+	sessionDateTime: '2026-12-27T10:00:00+08:00',
+	sessionDateMs: 'Ahad, 27 Disember 2026',
+	sessionDateEn: 'Sunday, 27 December 2026',
+	sessionDayShortMs: 'Ahad, 27 Dis 2026',
+	sessionDayShortEn: 'Sunday, 27 Dec 2026',
+	sessionTimeMs: '10:00 pagi',
+	sessionTimeEn: '10:00 am'
+} as const;

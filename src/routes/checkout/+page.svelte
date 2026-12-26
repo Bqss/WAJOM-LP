@@ -3,6 +3,7 @@
 	import { PUBLIC_API_BASE_URL } from '$env/static/public';
 	import SEO from '$lib/components/SEO.svelte';
 	import { ACTIVE_COURSE } from '$lib/data/course';
+	import { trackViewContent, trackInitiateCheckout, trackAddPaymentInfo } from '$lib/tracking';
 	// Wizard Stepper State
 	let currentStep = $state(1);
 
@@ -110,6 +111,12 @@
 
 	onMount(() => {
 		updateCountdown();
+		trackViewContent({
+			contentCategory: 'course',
+			contentName: ACTIVE_COURSE.packageName,
+			contentIds: [COURSE_SLUG],
+			value: COURSE_PRICE
+		});
 		const interval = setInterval(updateCountdown, 1000);
 		return () => clearInterval(interval);
 	});
@@ -314,7 +321,30 @@
 			const resData = await res.json();
 
 			if (res.ok && resData.success) {
+				const orderId = resData.data?.transaction_id || resData.data?.registration_id || undefined;
+				const buyerUserData = {
+					email: email.trim().toLowerCase(),
+					phone: `+${fullPhone}`,
+					name: fullName.trim()
+				};
+
+				trackInitiateCheckout({
+					orderId,
+					itemId: COURSE_SLUG,
+					itemName: ACTIVE_COURSE.packageName,
+					value: totalAmount,
+					userData: buyerUserData
+				});
+
 				if (resData.data?.payment_url) {
+					trackAddPaymentInfo({
+						orderId,
+						itemId: COURSE_SLUG,
+						itemName: ACTIVE_COURSE.packageName,
+						value: totalAmount,
+						paymentMethod: 'chip',
+						userData: buyerUserData
+					});
 					window.location.href = resData.data.payment_url;
 					return;
 				} else if (resData.data?.transaction_id) {

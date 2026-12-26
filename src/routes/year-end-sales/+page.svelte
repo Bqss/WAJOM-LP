@@ -19,22 +19,21 @@
 		who: { ms: string; en: string };
 	};
 
-	// Prices follow the yearly plans on /pricing (1 WA RM499, 3 WA RM899)
+	// Prices follow the yearly plans on /pricing (1 WA RM499, 3 WA RM899, 5 WA RM1499)
 	const coupons: Coupon[] = [
 		{
-			code: '350FF',
-			percent: 35,
+			code: '20OFF',
+			percent: 20,
 			pkg: '1 WA',
 			normal: 499,
-			featured: true,
-			badge: { ms: 'JIMAT PALING BANYAK', en: 'BIGGEST SAVING' },
+			badge: { ms: 'UNTUK SOLO', en: 'FOR SOLO SELLERS' },
 			who: {
 				ms: 'Untuk anda yang urus sendiri satu nombor WhatsApp perniagaan.',
 				en: 'For you if you run one business WhatsApp number yourself.'
 			}
 		},
 		{
-			code: '250FF',
+			code: '25OFF',
 			percent: 25,
 			pkg: '3 WA',
 			normal: 899,
@@ -45,13 +44,15 @@
 			}
 		},
 		{
-			code: '200FF',
-			percent: 20,
-			pkg: '1 WA',
-			normal: 499,
+			code: '35OFF',
+			percent: 35,
+			pkg: '5 WA',
+			normal: 1499,
+			featured: true,
+			badge: { ms: 'JIMAT PALING BANYAK', en: 'BIGGEST SAVING' },
 			who: {
-				ms: 'Kod alternatif untuk pakej Yearly 1 WA.',
-				en: 'An alternative code for the Yearly 1 WA plan.'
+				ms: 'Untuk HQ, agensi dan perniagaan yang urus banyak nombor serentak.',
+				en: 'For HQs, agencies and businesses running many numbers at once.'
 			}
 		}
 	];
@@ -91,12 +92,39 @@
 		});
 	});
 
+	// Same flow wording as the /course MCP section
+	const mcpSteps = [
+		{
+			t: { ms: 'Anda cakap', en: 'You speak' },
+			d: { ms: 'Hantar voice note dalam ChatGPT, guna bahasa harian. Macam beri arahan kepada staf.', en: 'Send a voice note in ChatGPT, in everyday language. Just like briefing a staff member.' }
+		},
+		{
+			t: { ms: 'AI faham dan tulis', en: 'AI understands and writes' },
+			d: { ms: 'ChatGPT susun copywriting, urutan mesej dan jadual yang anda minta.', en: 'ChatGPT drafts the copy, the message sequence and the schedule you asked for.' }
+		},
+		{
+			t: { ms: 'MCP buat setting dalam Wajom', en: 'MCP does the setup in Wajom' },
+			d: { ms: 'Melalui MCP, semuanya terus masuk ke akaun Wajom anda sebagai draf. Tiada copy-paste.', en: 'Through MCP, everything goes straight into your Wajom account as a draft. No copy-paste.' }
+		},
+		{
+			t: { ms: 'Anda semak, tekan Aktif', en: 'You review, press Active' },
+			d: { ms: 'Keputusan tetap di tangan anda. Tiada apa dihantar sebelum anda aktifkan.', en: 'The decision stays with you. Nothing is sent until you activate it.' }
+		}
+	];
+
 	const faqs = [
 		{
 			q: { ms: 'Kupon ini boleh guna untuk pakej bulanan?', en: 'Can I use these coupons on a monthly plan?' },
 			a: {
-				ms: 'Tidak. Semua kupon Year End Sales hanya untuk pakej Yearly: 350FF dan 200FF untuk Yearly 1 WA, 250FF untuk Yearly 3 WA.',
-				en: 'No. All Year End Sales coupons are for Yearly plans only: 350FF and 200FF for Yearly 1 WA, 250FF for Yearly 3 WA.'
+				ms: 'Tidak. Semua kupon Year End Sales hanya untuk pakej Yearly: 20OFF untuk Yearly 1 WA, 25OFF untuk Yearly 3 WA dan 35OFF untuk Yearly 5 WA.',
+				en: 'No. All Year End Sales coupons are for Yearly plans only: 20OFF for Yearly 1 WA, 25OFF for Yearly 3 WA and 35OFF for Yearly 5 WA.'
+			}
+		},
+		{
+			q: { ms: 'Apa itu MCP? Saya perlu tahu coding?', en: 'What is MCP? Do I need to code?' },
+			a: {
+				ms: 'Tak perlu. MCP cuma jambatan antara ChatGPT dan akaun Wajom anda. Setting sekali, lepas tu anda cuma bercakap atau hantar voice note, dan ChatGPT buat setting dalam Wajom sebagai draf untuk anda semak.',
+				en: 'No. MCP is simply the bridge between ChatGPT and your Wajom account. Set it up once, then you just talk or send a voice note, and ChatGPT sets things up in Wajom as a draft for you to review.'
 			}
 		},
 		{
@@ -125,7 +153,7 @@
 
 <SEO
 	title="Year End Sales Wajom! — Jimat Sehingga 35% Pakej Yearly"
-	description="Kupon Year End Sales Wajom!: 350FF (35% Yearly 1 WA), 250FF (25% Yearly 3 WA), 200FF (20% Yearly 1 WA). Tamat 1 Januari 2027."
+	description="Kupon Year End Sales Wajom!: 20OFF (20% Yearly 1 WA), 25OFF (25% Yearly 3 WA), 35OFF (35% Yearly 5 WA). Tamat 1 Januari 2027."
 	keywords="wajom year end sales, kupon wajom, promosi wajom, diskaun whatsapp automation, wajom yearly"
 	canonical="https://wajom.co/year-end-sales"
 	ogImageAlt="Wajom Year End Sales"
@@ -141,8 +169,8 @@
 		</h1>
 		<p class="hero-subtext">
 			{copy(
-				'Penat copy-paste jawapan sama sampai tengah malam? Risau lead yang dah tanya harga terus senyap sebab anda lambat reply? Mulakan 2027 dengan WhatsApp yang menjawab, follow-up dan broadcast untuk anda, dan jimat sehingga 35% bila langgan setahun.',
-				'Tired of copy-pasting the same answers until midnight? Worried that leads who asked for the price go quiet because you replied too late? Start 2027 with a WhatsApp that answers, follows up and broadcasts for you, and save up to 35% on a yearly plan.'
+				'Penat copy-paste jawapan sama sampai tengah malam? Risau lead yang dah tanya harga terus senyap sebab anda lambat reply? Di 2027, anda cuma hantar satu voice note ke ChatGPT. Melalui MCP, ia tulis mesej dan buat setting follow-up terus dalam Wajom anda. Jimat sehingga 35% bila langgan setahun.',
+				'Tired of copy-pasting the same answers until midnight? Worried that leads who asked for the price go quiet because you replied too late? In 2027, you just send one voice note to ChatGPT. Through MCP, it writes the messages and sets up your follow-ups right inside Wajom. Save up to 35% on a yearly plan.'
 			)}
 		</p>
 
@@ -177,11 +205,11 @@
 
 			<div class="pain-card">
 				<span class="pain-tag">{copy('SEBELUM', 'BEFORE')}</span>
-				<h3>{copy('Lead sejuk sebab lupa follow-up', 'Leads go cold because you forgot to follow up')}</h3>
-				<p>{copy('Prospek dah berminat, tapi anda sibuk. Seminggu kemudian, dia dah beli dengan orang lain. Sakitnya bukan sikit.', 'The prospect was interested, but you were busy. A week later they bought from someone else. That one hurts.')}</p>
+				<h3>{copy('Nak setting follow-up, tapi tak sempat', 'You want follow-ups set up, but never get to it')}</h3>
+				<p>{copy('Tulis mesej, cari menu, set jadual, ulang untuk setiap mesej. Akhirnya tertangguh, dan prospek yang berminat beli dengan orang lain.', 'Write the message, find the menu, set the schedule, repeat for every message. It keeps getting postponed, and interested prospects buy elsewhere.')}</p>
 				<div class="pain-fix">
 					<span class="fix-tag">{copy('SELEPAS', 'AFTER')}</span>
-					{copy('Smart Campaign hantar follow-up ikut jadual, satu per satu, tanpa anda perlu ingat.', 'Smart Campaign sends follow-ups on schedule, one by one, without you having to remember.')}
+					{copy('Satu voice note ke ChatGPT. Melalui MCP, Smart Campaign follow-up siap dalam Wajom sebagai draf.', 'One voice note to ChatGPT. Through MCP, your follow-up Smart Campaign is ready in Wajom as a draft.')}
 				</div>
 			</div>
 
@@ -195,6 +223,31 @@
 				</div>
 			</div>
 		</div>
+	</div>
+</section>
+
+<!-- MCP -->
+<section class="mcp-section">
+	<div class="wrap">
+		<div class="section-title-block">
+			<span class="eyebrow-pill">{copy('KENAPA 2027 LAIN · MCP', 'WHY 2027 IS DIFFERENT · MCP')}</span>
+			<h2>{copy('AI bukan lagi sekadar beri idea.', 'AI no longer just gives ideas.')} <em>{copy('Ia buat kerja.', 'It does the work.')}</em></h2>
+			<p>{copy('Dulu, AI beri cadangan dan anda yang kena copy-paste, cari menu, set jadual. MCP ialah jambatan yang membenarkan ChatGPT bekerja terus dalam akaun Wajom anda. Anda bercakap, ia yang klik.', 'Before, AI gave suggestions and you still had to copy-paste, hunt menus and set schedules. MCP is the bridge that lets ChatGPT work directly in your Wajom account. You talk, it does the clicking.')}</p>
+		</div>
+
+		<ol class="mcp-flow">
+			{#each mcpSteps as s, i (s.t.en)}
+				<li>
+					<span class="step-num">0{i + 1}</span>
+					<h3>{copy(s.t.ms, s.t.en)}</h3>
+					<p>{copy(s.d.ms, s.d.en)}</p>
+				</li>
+			{/each}
+		</ol>
+
+		<p class="mcp-close">
+			{copy('Langgan setahun, dan AI ini bekerja untuk anda sepanjang 2027 dengan harga Year End Sales.', 'Subscribe for a year, and this AI works for you all through 2027 at the Year End Sales price.')}
+		</p>
 	</div>
 </section>
 
@@ -283,22 +336,22 @@
 		<div class="yearly-card">
 			<div class="yearly-copy">
 				<h2>{copy('Bayar sekali.', 'Pay once.')} <em>{copy('Lupakan bil bulanan setahun.', 'Forget monthly bills for a year.')}</em></h2>
-				<p>{copy('Tiada lagi peringatan bayaran setiap bulan, tiada risiko akaun terhenti di tengah kempen. Anda fokus jual, WhatsApp anda terus bekerja sepanjang 2027.', 'No more monthly payment reminders, no risk of your account stopping mid-campaign. You focus on selling while your WhatsApp keeps working through 2027.')}</p>
+				<p>{copy('Tiada lagi peringatan bayaran setiap bulan, tiada risiko akaun terhenti di tengah kempen. Anda fokus jual, sementara WhatsApp dan AI melalui MCP terus bekerja dalam Wajom sepanjang 2027.', 'No more monthly payment reminders, no risk of your account stopping mid-campaign. You focus on selling while WhatsApp and AI through MCP keep working inside Wajom through 2027.')}</p>
 			</div>
 			<div class="yearly-compare">
 				<div class="compare-row muted">
-					<span>{copy('1 WA bulanan × 12', '1 WA monthly × 12')}</span>
-					<strong>RM588</strong>
+					<span>{copy('5 WA bulanan × 12', '5 WA monthly × 12')}</span>
+					<strong>RM1788</strong>
 				</div>
 				<div class="compare-row muted">
-					<span>{copy('1 WA Yearly (harga biasa)', '1 WA Yearly (normal price)')}</span>
-					<strong>RM499</strong>
+					<span>{copy('5 WA Yearly (harga biasa)', '5 WA Yearly (normal price)')}</span>
+					<strong>RM1499</strong>
 				</div>
 				<div class="compare-row highlight">
-					<span>{copy('1 WA Yearly + kupon 350FF', '1 WA Yearly + 350FF coupon')}</span>
-					<strong>RM324.35</strong>
+					<span>{copy('5 WA Yearly + kupon 35OFF', '5 WA Yearly + 35OFF coupon')}</span>
+					<strong>RM974.35</strong>
 				</div>
-				<p class="compare-foot">{copy('Jimat RM263.65 berbanding bayar bulanan.', 'Save RM263.65 compared to paying monthly.')}</p>
+				<p class="compare-foot">{copy('Jimat RM813.65 berbanding bayar bulanan.', 'Save RM813.65 compared to paying monthly.')}</p>
 			</div>
 		</div>
 	</div>
@@ -338,7 +391,7 @@
 	<div class="wrap">
 		<div class="final-card">
 			<h2>{copy('2027 boleh jadi tahun anda', '2027 can be the year you')} <em>{copy('tak kejar chat lagi.', 'stop chasing chats.')}</em></h2>
-			<p>{copy('Kupon tamat 1 Januari 2027. Lepas tu, harga kembali normal.', 'Coupons end on 1 January 2027. After that, prices go back to normal.')}</p>
+			<p>{copy('Anda cakap, AI buat setting dalam Wajom. Kupon tamat 1 Januari 2027, lepas tu harga kembali normal.', 'You talk, AI does the setup in Wajom. Coupons end on 1 January 2027, then prices go back to normal.')}</p>
 			<a class="hero-cta" href="#kupon" onclick={() => trackCtaClick({ ctaName: 'final_see_coupons', ctaLocation: 'year_end_sales_final' })}>
 				{copy('Ambil Kupon Sekarang', 'Grab a Coupon Now')} ↑
 			</a>
@@ -509,6 +562,51 @@
 		color: var(--ink);
 		font-size: 0.95rem;
 		line-height: 1.55;
+	}
+
+	/* MCP */
+	.mcp-flow {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 16px;
+	}
+
+	.mcp-flow li {
+		background: var(--bg-2);
+		border: 1px solid var(--rule-2);
+		border-radius: var(--r-lg);
+		padding: 22px;
+	}
+
+	.mcp-flow li:nth-child(3) {
+		border-color: var(--emerald);
+		box-shadow: 0 16px 40px -24px var(--emerald-glow);
+	}
+
+	.mcp-flow h3 {
+		font-family: var(--serif);
+		color: var(--ink);
+		font-size: 1.1rem;
+		margin: 8px 0 6px;
+	}
+
+	.mcp-flow p {
+		color: var(--ink-2);
+		line-height: 1.6;
+		margin: 0;
+		font-size: 0.95rem;
+	}
+
+	.mcp-close {
+		text-align: center;
+		color: var(--ink);
+		font-family: var(--serif);
+		font-size: clamp(1.1rem, 2vw, 1.35rem);
+		margin: 28px auto 0;
+		max-width: 52ch;
 	}
 
 	/* Coupons */
@@ -851,6 +949,18 @@
 	.final-card p {
 		color: var(--ink-2);
 		margin: 0 0 24px;
+	}
+
+	@media (max-width: 1000px) {
+		.mcp-flow {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.mcp-flow {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	@media (max-width: 900px) {

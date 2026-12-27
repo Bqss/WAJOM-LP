@@ -4,6 +4,9 @@
 	import SEO from '$lib/components/SEO.svelte';
 	import { ACTIVE_COURSE } from '$lib/data/course';
 	import { trackViewContent, trackInitiateCheckout, trackAddPaymentInfo } from '$lib/tracking';
+
+	// Course sales are temporarily closed; set to true to reopen registration
+	const SALES_OPEN = false;
 	// Wizard Stepper State
 	let currentStep = $state(1);
 
@@ -273,6 +276,7 @@
 	// Final Checkout Handler (Integrated with wajom backend /api/v1/class-register)
 	async function handleCheckout(e: Event) {
 		e.preventDefault();
+		if (!SALES_OPEN) return;
 		if (!fullName.trim() || !phone.trim() || !email.trim()) {
 			goToStep1();
 			return;
@@ -383,6 +387,21 @@
 	jsonLd={checkoutJsonLd}
 />
 
+{#if !SALES_OPEN}
+<main class="sales-closed">
+	<div class="wrap">
+		<div class="closed-card">
+			<span class="badge-tag closed-badge">Tidak Tersedia Buat Sementara</span>
+			<h1>Pendaftaran {ACTIVE_COURSE.displayNameMs} ditutup buat sementara waktu.</h1>
+			<p>Maaf, kelas ini tidak boleh dibeli buat masa ini. Ada soalan atau nak dimaklumkan bila pendaftaran dibuka semula? Hubungi kami di WhatsApp.</p>
+			<div class="closed-actions">
+				<a class="closed-cta primary" href="https://wa.me/60108102455?text=Hi%20saya%20nak%20tanya%20tentang%20kelas%20Wajom" target="_blank" rel="noopener">Hubungi Kami di WhatsApp</a>
+				<a class="closed-cta secondary" href="/">Kembali ke Laman Utama</a>
+			</div>
+		</div>
+	</div>
+</main>
+{:else}
 <!-- Countdown Topbar Alert -->
 <div style="background: rgba(212, 175, 55, 0.12); border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding: 10px 0; text-align: center; font-size: 0.85rem; color: var(--gold-2);">
 	<div class="wrap" style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
@@ -838,6 +857,7 @@
 		</div>
 	</div>
 </main>
+{/if}
 
 <!-- Thank You Modal -->
 {#if showThankYouModal}
@@ -898,6 +918,66 @@
 {/if}
 
 <style>
+	.sales-closed {
+		padding: clamp(60px, 10vw, 120px) 0;
+	}
+
+	.closed-card {
+		max-width: 640px;
+		margin: 0 auto;
+		text-align: center;
+		background: var(--bg-2);
+		border: 1px solid var(--rule-2);
+		border-radius: 20px;
+		padding: clamp(28px, 5vw, 48px);
+	}
+
+	.closed-badge {
+		background: rgba(212, 175, 55, 0.12);
+		border-color: rgba(212, 175, 55, 0.3);
+		color: var(--gold-2);
+	}
+
+	.closed-card h1 {
+		font-family: var(--serif);
+		font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+		font-weight: 700;
+		line-height: 1.2;
+		margin: 12px 0;
+		color: var(--ink);
+	}
+
+	.closed-card p {
+		color: var(--ink-2);
+		line-height: 1.65;
+		margin: 0 0 28px;
+	}
+
+	.closed-actions {
+		display: flex;
+		gap: 12px;
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+
+	.closed-cta {
+		display: inline-block;
+		padding: 13px 26px;
+		border-radius: 999px;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.closed-cta.primary {
+		background: var(--gold);
+		color: var(--cta-ink);
+	}
+
+	.closed-cta.secondary {
+		border: 1px solid var(--rule-2);
+		color: var(--ink);
+	}
+
 	.stepper-header-bar {
 		display: inline-flex;
 		align-items: center;

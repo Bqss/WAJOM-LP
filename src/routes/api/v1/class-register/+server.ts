@@ -3,11 +3,8 @@ import { PUBLIC_API_BASE_URL } from '$env/static/public';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
-	const timestamp = new Date().toISOString();
 	try {
 		const payload = await request.json();
-		console.log(`\n[${timestamp}] 🛒 [API /api/v1/class-register] Registration request received`);
-		console.log(`[API /api/v1/class-register] Payload:`, JSON.stringify({ ...payload, coupon_code: payload.coupon_code ? '[redacted]' : '' }, null, 2));
 
 		if (!payload.full_name || !payload.email || !payload.phone) {
 			console.warn(`[API /api/v1/class-register] ⚠️ Missing required fields (full_name, email, or phone).`);
@@ -24,7 +21,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			.replace('://localhost', '://127.0.0.1')
 			.replace(/\/$/, '');
 		const endpoint = `${baseUrl}/api/v1/class-register`;
-		console.log(`[API /api/v1/class-register] Target upstream endpoint: ${endpoint}`);
 
 		const response = await fetch(endpoint, {
 			method: 'POST',
@@ -33,10 +29,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		});
 		const resData = await response.json();
 
-		console.log(`[API /api/v1/class-register] 📡 Status ${response.status} from ${endpoint}`);
-		if (response.ok) {
-			console.log(`[API /api/v1/class-register] ✅ Response body:`, JSON.stringify(resData));
-		} else {
+		if (!response.ok) {
 			console.warn(`[API /api/v1/class-register] ⚠️ Endpoint returned status ${response.status}`);
 		}
 		return json(resData, { status: response.status });

@@ -3,12 +3,9 @@ import { PUBLIC_API_BASE_URL } from '$env/static/public';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
-	const timestamp = new Date().toISOString();
 	try {
 		const body = await request.json();
 		const query = (body.q || body.query || body.email || body.phone || '').trim();
-
-		console.log(`\n[${timestamp}] 🔍 [API /api/v1/users/search] Request received for: "${query}"`);
 
 		if (!query) {
 			console.warn(`[API /api/v1/users/search] ⚠️ Empty query string provided.`);
@@ -32,7 +29,6 @@ export const POST: RequestHandler = async ({ request }) => {
 		const uniqueEndpoints = [...new Set(upstreamEndpoints)];
 
 		for (const endpoint of uniqueEndpoints) {
-			console.log(`[API /api/v1/users/search] 🚀 Fetching upstream: ${endpoint}`);
 			try {
 				const response = await fetch(endpoint, {
 					method: 'POST',
@@ -40,28 +36,25 @@ export const POST: RequestHandler = async ({ request }) => {
 					body: JSON.stringify({ q: query, query, email: query, phone: query })
 				});
 
-				console.log(`[API /api/v1/users/search] 📡 Status ${response.status} from ${endpoint}`);
+				// Too many lookups: say so, rather than "no such account".
+				if (response.status === 429) return json(await response.json(), { status: 429 });
 
 				if (response.ok) {
 					const resData = await response.json();
-					console.log(`[API /api/v1/users/search] 📦 Response body:`, JSON.stringify(resData));
 
 					// Case 1: Standard v1 search response with user list
 					if (resData.success && Array.isArray(resData.data)) {
-						console.log(`[API /api/v1/users/search] ✅ Found ${resData.data.length} user(s)`);
 						return json(resData);
 					}
 
 					// Case 2: users/check response format ({ is_exist: true/false, user: {...} })
 					if (typeof resData.is_exist === 'boolean') {
 						if (resData.is_exist && resData.user) {
-							console.log(`[API /api/v1/users/search] ✅ Found user:`, resData.user.email);
 							return json({
 								success: true,
 								data: [resData.user]
 							});
 						} else {
-							console.log(`[API /api/v1/users/search] ℹ️ Upstream confirmed user does not exist.`);
 							return json({
 								success: true,
 								data: [],
@@ -75,7 +68,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			}
 		}
 
-		console.log(`[API /api/v1/users/search] ℹ️ No user data found across endpoints.`);
 		return json({
 			success: true,
 			data: [],

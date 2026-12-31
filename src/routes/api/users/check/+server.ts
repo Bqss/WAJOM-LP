@@ -3,13 +3,9 @@ import { PUBLIC_API_BASE_URL } from '$env/static/public';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
-	const timestamp = new Date().toISOString();
 	try {
 		const body = await request.json();
 		const query = (body.query || body.email || body.phone || '').trim();
-
-		console.log(`\n[${timestamp}] 👤 [API /api/users/check] Request received`);
-		console.log(`[API /api/users/check] Query:`, { query, rawBody: body });
 
 		if (!query) {
 			console.warn(`[API /api/users/check] ⚠️ Empty query string provided.`);
@@ -28,10 +24,8 @@ export const POST: RequestHandler = async ({ request }) => {
 		];
 
 		const uniqueEndpoints = [...new Set(upstreamEndpoints)];
-		console.log(`[API /api/users/check] Target upstream endpoints:`, uniqueEndpoints);
 
 		for (const endpoint of uniqueEndpoints) {
-			console.log(`[API /api/users/check] 🚀 Fetching upstream: ${endpoint}...`);
 			try {
 				const response = await fetch(endpoint, {
 					method: 'POST',
@@ -39,11 +33,11 @@ export const POST: RequestHandler = async ({ request }) => {
 					body: JSON.stringify({ query, email: query, phone: query })
 				});
 
-				console.log(`[API /api/users/check] 📡 Upstream response status: ${response.status} (${endpoint})`);
+				// Too many lookups: say so, rather than "no such account".
+				if (response.status === 429) return json(await response.json(), { status: 429 });
 
 				if (response.ok) {
 					const resData = await response.json();
-					console.log(`[API /api/users/check] ✅ Upstream response body:`, JSON.stringify(resData));
 					return json(resData);
 				} else {
 					console.warn(`[API /api/users/check] ⚠️ Upstream ${endpoint} returned status: ${response.status}`);
@@ -53,7 +47,6 @@ export const POST: RequestHandler = async ({ request }) => {
 			}
 		}
 
-		console.log(`[API /api/users/check] ℹ️ User not found across all upstream endpoints.`);
 		return json({
 			is_exist: false,
 			user: null,

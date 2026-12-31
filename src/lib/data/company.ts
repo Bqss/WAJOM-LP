@@ -25,4 +25,7 @@ export function whatsappLink(message?: string): string {
 }
 
 /** Date shown as "Kemaskini Terakhir" on the legal pages. */
-export const LEGAL_LAST_UPDATED = '2 Disember 2026';
+export const LEGAL_LAST_UPDATED = '31 Disember 2026';
+
+/** English date for CHIP-aligned legal pages (e.g. Refund Policy). */
+export const LEGAL_LAST_UPDATED_EN = '31 December 2026';

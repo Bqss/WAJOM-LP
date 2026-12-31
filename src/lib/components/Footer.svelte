@@ -6,7 +6,7 @@
 	const policyLinks = [
 		{ href: '/privacy-policy', label: 'Polisi Privasi' },
 		{ href: '/term-of-service', label: 'Terma Perkhidmatan' },
-		{ href: '/refund-policy', label: 'Polisi Bayaran Balik' },
+		{ href: '/refund-policy', label: 'Refund Policy' },
 		{ href: '/shipping-policy', label: 'Polisi Penghantaran & Pemulangan' },
 		{ href: '/detail-of-service', label: 'Butiran Perkhidmatan' }
 	];

@@ -29,7 +29,7 @@ Wajom membantu leader mengautomasikan outreach, customer service, duplikasi pasu
 
 - [Dasar Privasi](https://wajom.co/privacy-policy): Polisi perlindungan data peribadi di bawah APDP 2010 (PDPA) Malaysia.
 - [Terma Perkhidmatan](https://wajom.co/term-of-service): Tanggungjawab pengguna, larangan spam, terma pembayaran melalui CHIP Gateway, dan penafian liabiliti anti-ban WhatsApp.
-- [Polisi Bayaran Balik & Pembatalan](https://wajom.co/refund-policy): Jaminan wang dikembalikan 30 hari untuk pelan langganan, terma AI Token dan yuran kelas, cara memohon bayaran balik, dan langganan tanpa caj automatik.
+- [Refund Policy](https://wajom.co/refund-policy): 24-hour refund window for Wajom subscription payments, exceptions (duplicate charge or service not provided), how to request a refund, and 3 working day review.
 - [Polisi Penghantaran & Pemulangan](https://wajom.co/shipping-policy): Produk digital sahaja (tiada penghantaran fizikal), cara dan tempoh pengaktifan pelan, AI Token dan kelas.
 - [Hubungi Kami](https://wajom.co/contact): Nombor telefon/WhatsApp, e-mel, alamat perniagaan dan waktu operasi.
 

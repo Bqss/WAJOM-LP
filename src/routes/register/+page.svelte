@@ -434,6 +434,17 @@
 							<span>→</span>
 						{/if}
 					</button>
+					<p
+						style="margin: 14px 0 0; text-align: center; font-size: 0.82rem; color: var(--ink-3);"
+					>
+						<a
+							href="/refund-policy"
+							target="_blank"
+							rel="noopener"
+							style="color: var(--emerald-2); font-weight: 600; text-decoration: none;"
+							>Refund Policy</a
+						>
+					</p>
 				</form>
 			</div>
 

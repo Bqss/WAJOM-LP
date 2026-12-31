@@ -67,7 +67,7 @@
 				</li>
 				<li>
 					Bayaran balik dan pembatalan tertakluk kepada
-					<a href="/refund-policy">Polisi Bayaran Balik &amp; Pembatalan</a>, manakala penghantaran
+					<a href="/refund-policy">Refund Policy</a>, manakala penghantaran
 					produk digital tertakluk kepada <a href="/shipping-policy">Polisi Penghantaran &amp; Pemulangan</a>.
 				</li>
 			</ul>

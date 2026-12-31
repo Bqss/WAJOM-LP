@@ -144,8 +144,8 @@
 		{
 			q: { ms: 'Macam mana kalau saya rasa Wajom tak sesuai?', en: 'What if Wajom turns out not to fit me?' },
 			a: {
-				ms: 'Anda dilindungi Jaminan Pulangan Wang 30 Hari. Hubungi kami dalam tempoh 30 hari untuk bayaran balik penuh pelan langganan anda.',
-				en: 'You are covered by our 30-Day Money-Back Guarantee. Contact us within 30 days for a full refund of your plan.'
+				ms: 'Wajom ialah perkhidmatan langganan. Anda boleh memohon bayaran balik dalam 24 jam selepas pembayaran. Lihat Refund Policy di wajom.co/refund-policy.',
+				en: 'Wajom is a subscription service. You may request a refund within 24 hours of payment. See our Refund Policy at wajom.co/refund-policy.'
 			}
 		},
 		{
@@ -371,10 +371,10 @@
 			<div class="g-icon-wrapper">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
 			</div>
-			<h3>{copy('Takut menyesal? Anda dilindungi 30 hari.', 'Afraid of regretting it? You are covered for 30 days.')}</h3>
+			<h3>{copy('Refund Policy', 'Refund Policy')}</h3>
 			<p>
-				{copy('Kalau dalam 30 hari Wajom! tidak membantu perniagaan anda, hubungi kami untuk pulangan wang penuh pelan langganan, tanpa perlu beri sebab.', 'If Wajom does not help your business within 30 days, contact us for a full refund of your plan, no reason needed.')}
-				<a class="g-policy-link" href="/refund-policy">{copy('Baca Polisi Bayaran Balik', 'Read the Refund Policy')} →</a>
+				{copy('Anda boleh memohon bayaran balik dalam 24 jam selepas pembayaran, tertakluk terma dalam polisi kami.', 'You may request a refund within 24 hours of payment, subject to our policy terms.')}
+				<a class="g-policy-link" href="/refund-policy">{copy('Baca Refund Policy', 'Read the Refund Policy')} →</a>
 			</p>
 		</div>
 	</div>

@@ -66,12 +66,12 @@ export const faqs = [
 	{ q: 'Adakah Wajom selamat digunakan dengan WhatsApp Business?', a: 'Ya. Wajom dibangunkan mengikut guidelines WhatsApp dan menggunakan WhatsApp Business API yang official. Ia telah digunakan oleh ribuan business owner tanpa masalah.' },
 	{ q: 'Boleh saya customize message dan campaign ikut bisnes saya?', a: 'Boleh sepenuhnya. Anda kawal semua message, campaign flow dan branding: set tone of voice, letak logo company, dan bina campaign khusus untuk industri anda.' },
 	{ q: 'Bagaimana jika saya tidak tech-savvy?', a: 'Wajom direka untuk sesiapa sahaja. Interface kami drag-and-drop, dan anda dapat training lengkap serta support 24/7 sepanjang perjalanan.' },
-	{ q: 'Ada trial period atau money-back guarantee?', a: 'Ada. Kami tawarkan jaminan 30 hari wang dikembalikan. Jika anda tidak berpuas hati dengan pelan langganan anda dalam 30 hari, kami refund 100% tanpa soalan. Butiran penuh di Polisi Bayaran Balik (wajom.co/refund-policy).' },
+	{ q: 'Ada trial period atau money-back guarantee?', a: 'Wajom ialah perkhidmatan langganan. Anda boleh memohon bayaran balik dalam 24 jam selepas pembayaran. Butiran penuh di Refund Policy (wajom.co/refund-policy).' },
 	{ q: 'Berapa banyak prospek yang boleh saya handle?', a: 'Tiada had. Sistem kami scale bersama bisnes anda, dari 100 prospek hingga 100,000 prospek, dengan efisiensi yang sama.' }
 ];
 
 export const promises = [
-	{ icon: ShieldCheckIcon, text: 'Jaminan 30 hari wang dikembalikan' },
+	{ icon: ShieldCheckIcon, text: 'Refund Policy 24 jam' },
 	{ icon: HandCoinsIcon, text: 'Tiada komitmen awal' },
 	{ icon: HeadsetIcon, text: 'Sokongan 1-on-1' }
 ];

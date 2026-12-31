@@ -76,8 +76,7 @@
 			<p>
 				Oleh kerana produk Wajom adalah digital dan diaktifkan serta-merta, produk tidak dipulangkan
 				secara fizikal. Sebarang permintaan untuk membatalkan pembelian dan mendapatkan semula wang
-				diuruskan mengikut <a href="/refund-policy">Polisi Bayaran Balik &amp; Pembatalan</a> kami,
-				termasuk jaminan wang dikembalikan 30 hari bagi pelan langganan.
+				diuruskan mengikut <a href="/refund-policy">Refund Policy</a> kami.
 			</p>
 		</div>
 

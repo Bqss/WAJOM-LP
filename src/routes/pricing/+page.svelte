@@ -406,10 +406,10 @@
 			<div class="g-icon-wrapper">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
 			</div>
-			<h3>{copy('Jaminan 30-Hari Pulangan Wang 100%', '30-Day 100% Money-Back Guarantee')}</h3>
+			<h3>{copy('Refund Policy', 'Refund Policy')}</h3>
 			<p>
-				{copy('Kami komited memastikan Wajom! memberikan nilai sebenar untuk perniagaan anda. Jika anda merasa sistem ini tidak membantu dalam masa 30 hari, hubungi kami untuk pemulangan wang penuh pelan langganan anda tanpa perlu memberi sebab.', 'We are committed to delivering real value for your business. If Wajom does not help within 30 days, contact us for a full refund of your plan, no reason needed.')}
-				<a class="g-policy-link" href="/refund-policy">{copy('Baca Polisi Bayaran Balik', 'Read the Refund Policy')} →</a>
+				{copy('Wajom ialah perkhidmatan langganan. Anda boleh memohon bayaran balik dalam 24 jam selepas pembayaran, tertakluk terma dan pengecualian dalam polisi kami.', 'Wajom is a subscription service. You may request a refund within 24 hours of payment, subject to the terms and exceptions in our policy.')}
+				<a class="g-policy-link" href="/refund-policy">{copy('Baca Refund Policy', 'Read the Refund Policy')} →</a>
 			</p>
 		</div>
 	</div>

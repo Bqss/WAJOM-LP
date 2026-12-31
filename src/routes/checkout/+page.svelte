@@ -796,6 +796,9 @@
 								{/if}
 							</button>
 						</div>
+						<p class="checkout-refund-note">
+							<a href="/refund-policy" target="_blank" rel="noopener">Refund Policy</a>
+						</p>
 					</form>
 				{/if}
 			</div>
@@ -1144,6 +1147,23 @@
 	@keyframes spin {
 		0% { transform: rotate(0deg); }
 		100% { transform: rotate(360deg); }
+	}
+
+	.checkout-refund-note {
+		margin: 14px 0 0;
+		text-align: center;
+		font-size: 0.82rem;
+		color: var(--ink-3);
+	}
+
+	.checkout-refund-note a {
+		color: var(--emerald-2);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.checkout-refund-note a:hover {
+		text-decoration: underline;
 	}
 
 	@media (max-width: 992px) {

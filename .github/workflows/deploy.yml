@@ -23,6 +23,11 @@ jobs:
           debug: true
           script: |
             set -e
+            export NVM_DIR="$HOME/.nvm"
+            NODE22_BIN="$(find "$NVM_DIR/versions/node" -maxdepth 2 -type d -path '*/v22*/bin' 2>/dev/null | sort -V | tail -n 1 || true)"
+            if [ -n "$NODE22_BIN" ]; then export PATH="$NODE22_BIN:$PATH"; fi
+            echo "Node: $(node -v) ($(command -v node))"
+            echo "PM2: $(command -v pm2 || echo 'tidak ditemukan')"
             cd ${{ secrets.APP_DIR }}
             git pull origin master
             # The old site kept its .env in the repo root; the new one reads apps/landing/.env.

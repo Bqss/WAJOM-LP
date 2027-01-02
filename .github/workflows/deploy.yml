@@ -25,7 +25,14 @@ jobs:
             set -e
             cd ${{ secrets.APP_DIR }}
             git pull origin master
-            npm install --production=false
-            npm run build
-            pm2 restart ${{ secrets.PM2_APP_NAME }}
+            # The old site kept its .env in the repo root; the new one reads apps/landing/.env.
+            if [ ! -f apps/landing/.env ] && [ -f .env ]; then cp .env apps/landing/.env; fi
+            npx --yes pnpm@10.34.9 install --frozen-lockfile
+            npx --yes pnpm@10.34.9 --filter @wajom/landing build
+            npx --yes pnpm@10.34.9 --filter @wajom/blog build
+            # Same PM2 name as before. Delete first: a reload would keep the old site's script path.
+            export PM2_APP_NAME="${{ secrets.PM2_APP_NAME }}"
+            pm2 delete "${PM2_APP_NAME:-wajom-landing}" || true
+            pm2 start ecosystem.config.cjs
+            pm2 save
             echo "✅ Deploy selesai: $(date)"

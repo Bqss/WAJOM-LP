@@ -1,0 +1,30 @@
+---
+import { tutorials } from '$lib/data/tutorials.ms';
+import { tutorials as tutorialsEn } from '$lib/data/tutorials.en';
+import { toTutorialMeta } from '$lib/data/tutorialLoader';
+import {
+	OG_IMAGES,
+	TUTORIALS_INDEX_SEO,
+	tutorialsCollectionGraph,
+	type SEOProps
+} from '$lib/seo';
+import Layout from '../../layouts/Layout.astro';
+import TutorialsPage from '../../components/pages/TutorialsPage.svelte';
+
+const listMs = tutorials.map(toTutorialMeta);
+const listEn = tutorialsEn.map(toTutorialMeta);
+
+const seo: SEOProps = {
+	title: TUTORIALS_INDEX_SEO.title,
+	description: TUTORIALS_INDEX_SEO.description,
+	canonical: '/tutorials',
+	ogImage: OG_IMAGES.tutorials,
+	ogImageAlt: 'Koleksi tutorial dan dokumentasi Wajom',
+	ogType: 'website',
+	jsonLd: tutorialsCollectionGraph(tutorials)
+};
+---
+
+<Layout {...seo}>
+	<TutorialsPage client:load {listMs} {listEn} />
+</Layout>

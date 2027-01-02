@@ -1,0 +1,19 @@
+---
+import { OG_IMAGES } from '$lib/seo';
+import Layout from '../../layouts/Layout.astro';
+import CheckoutFailedPage from '../../components/pages/CheckoutFailedPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seo: SEOProps = {
+	title: 'Pembayaran gagal untuk kelas Smart Campaign Wajom',
+	description: 'Status transaksi pembayaran pendaftaran Kelas Setting Smart Campaign dan Agent AI Wajom tidak berjaya. Semak e-mel anda atau hubungi kami melalui WhatsApp.',
+	canonical: 'https://wajom.co/checkout/failed',
+	ogImage: OG_IMAGES.course,
+	ogImageAlt: 'Halaman pembayaran gagal kelas Wajom',
+	noindex: true
+};
+---
+
+<Layout {...seo}>
+	<CheckoutFailedPage client:load />
+</Layout>

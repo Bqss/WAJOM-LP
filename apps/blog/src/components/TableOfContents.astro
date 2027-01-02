@@ -1,0 +1,20 @@
+---
+import type { TocItem } from '../lib/posts';
+
+interface Props {
+	items: TocItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="toc">
+	{items.map((item) => <li><a href={`#${item.id}`} data-toc-link={item.id}>{item.text}</a></li>)}
+</ol>
+
+<style>
+	ol { margin: 0; padding: 0; list-style: none; }
+	a { display: block; padding: 7px 0 7px 16px; border-left: 3px solid var(--rule-2); color: var(--ink-2); line-height: 1.4; text-decoration: none; }
+	a:hover { color: var(--ink); }
+	a[aria-current] { border-color: var(--green); color: var(--ink); font-weight: 600; }
+</style>

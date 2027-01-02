@@ -1,0 +1,269 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { EXTERNAL } from '../lib/site';
+import { getCategoryCounts } from '../lib/posts';
+
+const categories = getCategoryCounts();
+const path = Astro.url.pathname.replace(/(\.html)?\/?$/, '') || '/';
+const onArchive = path === '/posts';
+const currentCategory = path.startsWith('/kategori/') ? path.slice('/kategori/'.length) : undefined;
+---
+
+<header>
+	<div class="wrap">
+		<div class="bar">
+			<Logo />
+			<nav class="links" aria-label="Menu utama" data-glide>
+				<i aria-hidden="true"></i>
+				<a class:list={['item', { lit: onArchive }]} href="/posts" aria-current={onArchive ? 'page' : undefined}>Semua artikel</a>
+				<div class="drop">
+					<button class:list={['item', 'more', { lit: currentCategory }]} id="tombol-kategori" type="button" data-current={currentCategory ? '' : undefined} aria-expanded="false" aria-controls="panel-kategori">Kategori<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2.5 5 5 5-5" /></svg></button>
+					<div class="panel" id="panel-kategori">
+						<ul aria-labelledby="tombol-kategori">
+							{categories.map(({ category, count }) => (
+								<li><a href={`/kategori/${category.slug}`} aria-current={currentCategory === category.slug ? 'page' : undefined}>{category.name}<small>{count}<span class="sr-only"> artikel</span></small></a></li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</nav>
+			<div class="tools">
+				<a class="round" href="/posts#cari" aria-label="Cari artikel"><Icon name="search" size={21} strokeWidth={2.2} /></a>
+				<button class="round theme" type="button" data-theme-toggle aria-label="Tukar mod terang atau gelap">
+					<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path></svg>
+				</button>
+				<a class="login" href={EXTERNAL.login}>Log masuk</a>
+				<a class="try" href={EXTERNAL.register}>Cuba percuma</a>
+				<button class="burger" type="button" aria-expanded="false" aria-controls="menu-ponsel" aria-label="Buka menu"><i></i><i></i><i></i></button>
+			</div>
+		</div>
+	</div>
+	<div class="sheet" id="menu-ponsel" inert>
+		<nav aria-label="Menu telefon">
+			<a class="sheet-link" href="/posts" aria-current={onArchive ? 'page' : undefined} style="--i:0">Semua artikel</a>
+			<p id="kategori-ponsel" style="--i:1">Kategori</p>
+			<ul aria-labelledby="kategori-ponsel" style="--i:2">
+				{categories.map(({ category, count }) => (
+					<li><a href={`/kategori/${category.slug}`} aria-current={currentCategory === category.slug ? 'page' : undefined}>{category.name}<small>{count}<span class="sr-only"> artikel</span></small></a></li>
+				))}
+			</ul>
+		</nav>
+		<div class="sheet-foot">
+			<a class="try sheet-cta" href={EXTERNAL.register}>Cuba percuma</a>
+			<div class="sheet-tools">
+				<button class="round" type="button" data-theme-toggle aria-label="Tukar mod terang atau gelap">
+					<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path class="i-moon" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>
+						<g class="i-sun"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"></path></g>
+					</svg>
+				</button>
+				<a class="login" href={EXTERNAL.login}>Log masuk</a>
+			</div>
+		</div>
+	</div>
+</header>
+
+<style>
+	/* A floating bar in the shape of the logo's chat bubble. The page colour runs on behind it. */
+	header { --logo-bubble: #fff; --logo-w: #0c5f48; --logo-text: #fff; --bar-top: 12px; --bar-r: 32px; position: sticky; top: 0; z-index: 50; height: var(--nav-h); padding-top: var(--bar-top); color: #fff; pointer-events: none; }
+	header.open { z-index: 1000; }
+	.wrap { position: relative; z-index: 1; }
+	.bar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; height: 64px; padding: 0 10px 0 14px; border-radius: 32px 32px 32px 0; background: #0c5f48; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); pointer-events: auto; }
+	.bar :focus-visible, .sheet :focus-visible { outline-color: #fff; }
+	.bar :global(.logo svg) { transform-origin: 10% 95%; transition: rotate 0.5s cubic-bezier(0.3, 2.2, 0.5, 1); }
+	.bar :global(.logo:hover svg) { rotate: -12deg; }
+
+	/* Equal side columns keep the menu in the exact middle of the bar. */
+	.links { position: relative; display: flex; }
+	.links > i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 22px 22px 22px 0; background: #fff; opacity: 0; }
+	.links > i.on { opacity: 1; }
+	.gliding > i { transition: translate 0.45s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease; }
+	.links a, .login, .try { text-decoration: none; }
+	.item { position: relative; display: flex; align-items: center; padding: 10px 16px; border: 0; border-radius: 22px 22px 22px 0; background: none; color: inherit; font: 600 1rem/1.5 var(--sans); white-space: nowrap; cursor: pointer; transition: color 0.2s ease; }
+	.item.lit { color: #0c5f48; }
+	/* Without JavaScript the gliding bubble never shows, so the current item paints its own. */
+	header:not(.ready) .item.lit { background: #fff; }
+	.item[aria-current]:not(.lit), .item[data-current]:not(.lit) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+	/* Kategori: a small bubble that drops from the button. Its square corner points back at it. */
+	.drop { position: relative; }
+	.more svg { width: 14px; margin-left: 7px; transition: rotate 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+	.more[aria-expanded='true'] svg { rotate: 180deg; }
+	.panel { position: absolute; left: 0; top: calc(100% + 18px); width: 292px; visibility: hidden; opacity: 0; translate: 0 -6px; transition: opacity 0.12s ease, translate 0.12s ease, visibility 0s 0.12s; }
+	/* An invisible bridge, so the pointer never leaves the menu on its way down. */
+	.panel::before { content: ""; position: absolute; inset: -20px 0 auto; height: 20px; }
+	.panel ul { max-height: calc(100dvh - var(--nav-h) - 24px); margin: 0; padding: 10px; overflow-y: auto; list-style: none; border-radius: 0 28px 28px 28px; background: #0c5f48; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+	.panel a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; padding: 9px 16px; border-radius: 22px 22px 22px 0; font-weight: 600; line-height: 1.4; }
+	.panel a:hover { background: rgb(255 255 255 / 0.14); }
+	.panel a[aria-current] { background: #fff; color: #0c5f48; }
+	.panel a:focus-visible { outline-offset: -3px; }
+	.panel a[aria-current]:focus-visible { outline-color: #4ec294; }
+	small { font-size: 1em; font-weight: 500; font-variant-numeric: tabular-nums; }
+	.panel.on, header:not(.ready) .drop:is(:hover, :focus-within) .panel { visibility: visible; opacity: 1; translate: none; transition: opacity 0.16s ease, translate 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+
+	.tools, .sheet-tools { display: flex; align-items: center; }
+	.tools { justify-self: end; }
+	.round, .burger { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+	.round:hover, .login:hover { background: rgb(255 255 255 / 0.14); }
+	.login { padding: 10px 14px; border-radius: 99px; font-weight: 600; font-size: 1rem; line-height: 1.5; }
+	.try { margin-left: 6px; padding: 10px 20px; border-radius: 22px 22px 22px 0; background: #4ec294; color: #0a0f0d; font-weight: 600; font-size: 1rem; line-height: 1.5; white-space: nowrap; transition: background-color 0.2s ease; }
+	.try:hover { background: #fff; }
+
+	/* The menu button is the logo's three bars; they turn into a cross. */
+	.burger { display: none; position: relative; }
+	.burger i { position: absolute; left: 11px; top: 21px; width: 22px; height: 3px; border-radius: 3px; background: currentColor; transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.3s cubic-bezier(0.16, 1, 0.3, 1), scale 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+	.burger i:nth-child(1) { translate: 0 -7px; }
+	.burger i:nth-child(3) { translate: 0 7px; scale: 0.6 1; transform-origin: 0 50%; }
+	header.open .burger i:nth-child(1) { translate: 0 0; rotate: 45deg; }
+	header.open .burger i:nth-child(2) { scale: 0 1; }
+	header.open .burger i:nth-child(3) { translate: 0 0; rotate: -45deg; scale: 1; transform-origin: 50% 50%; }
+
+	.sheet-cta { display: none; }
+	.sheet-tools .i-sun { display: none; }
+	:global(html[data-theme="dark"]) .sheet-tools .i-moon { display: none; }
+	:global(html[data-theme="dark"]) .sheet-tools .i-sun { display: inline; }
+
+	/* On phones the bar's green floods the screen from the menu button. */
+	.sheet { display: none; }
+	@media (max-width: 900px) {
+		.bar { display: flex; }
+		.links, .bar .login, .bar .try { display: none; }
+		.tools { gap: 6px; margin-left: auto; }
+		.burger { display: grid; }
+		.sheet { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; height: 100dvh; padding: calc(var(--nav-h) + 20px) calc(var(--gut) + 14px) calc(36px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; background: #0c5f48; clip-path: circle(0 at calc(100% - var(--gut) - var(--bar-r)) calc(var(--bar-top) + var(--bar-r))); visibility: hidden; pointer-events: auto; transition: clip-path 0.4s cubic-bezier(0.6, 0, 0.3, 1), visibility 0s 0.4s; }
+		header.open .bar { box-shadow: none; }
+		header.open .sheet { clip-path: circle(150vmax at calc(100% - var(--gut) - var(--bar-r)) calc(var(--bar-top) + var(--bar-r))); visibility: visible; transition: clip-path 0.65s cubic-bezier(0.6, 0, 0.3, 1); }
+		.sheet nav { display: grid; justify-items: start; }
+		.sheet nav a { display: flex; align-items: center; margin-left: -18px; padding: 9px 18px; border-radius: 26px 26px 26px 0; text-decoration: none; }
+		.sheet nav a:hover { background: rgb(255 255 255 / 0.14); }
+		.sheet nav a[aria-current] { margin-left: 0; background: #fff; color: #0c5f48; }
+		.sheet-link { font: 700 1.875rem/1.25 var(--serif); letter-spacing: -0.03em; }
+		.sheet p { margin: 26px 0 8px; color: #e6f4ef; font: 600 1.0625rem/1.4 var(--sans); }
+		.sheet ul { width: 100%; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+		.sheet li { border-top: 1px solid rgb(255 255 255 / 0.3); padding: 5px 0; }
+		.sheet li a { justify-content: space-between; min-height: 46px; margin-right: -18px; font: 700 1.3125rem/1.25 var(--serif); letter-spacing: -0.025em; }
+		.sheet li a[aria-current] { margin-right: 0; }
+		.sheet li small { font: 500 1.0625rem/1 var(--sans); letter-spacing: 0; }
+		.sheet nav > * { opacity: 0; translate: 0 18px; }
+		header.open .sheet nav > * { opacity: 1; translate: none; transition: opacity 0.3s ease, translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i) * 60ms + 180ms); }
+		.sheet-foot { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: auto; }
+		.sheet-cta { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 360px; min-height: 48px; margin-left: 0; padding: 12px 20px; border-radius: 22px 22px 22px 0; background: #4ec294; color: #0a0f0d; font-weight: 600; font-size: 1rem; line-height: 1.5; text-align: center; }
+		.sheet-tools { justify-content: space-between; gap: 12px; }
+		.sheet-tools .login { margin-left: 0; padding: 11px 23px; min-height: 44px; background: transparent; border: 1px solid rgb(255 255 255 / 0.5); color: #fff; }
+	}
+	@media (max-width: 560px) { .tools > .theme { display: none; } }
+	/* Phones: a slimmer bar with the burger concentric with the round right end. */
+	@media (max-width: 600px) {
+		header { --bar-top: 10px; --bar-r: 29px; }
+		.bar { justify-content: space-between; gap: 12px; height: 58px; padding: 0 7px 0 9px; border-radius: 29px 29px 29px 0; }
+		.bar :global(.logo) { gap: 8px; }
+		.bar :global(.logo svg) { width: 34px; height: 34px; }
+		.bar :global(.logo strong) { font-size: 1.25rem; }
+		.bar :global(.logo span) { font-size: 1.0625rem; }
+		.tools { gap: 2px; }
+		.burger i { top: 20.5px; }
+		.sheet { justify-content: flex-start; gap: 12px; padding: calc(var(--nav-h) + 12px) calc(var(--gut) + 7px) calc(24px + env(safe-area-inset-bottom, 0px)) calc(var(--gut) + 9px); }
+		.sheet nav { margin-bottom: auto; }
+		.sheet-cta { max-width: none; }
+		.sheet-tools { gap: 12px; }
+	}
+	@media (prefers-reduced-motion: reduce) { header *, header .sheet, header .sheet nav > * { transition: none !important; } }
+</style>
+
+<script>
+	const root = document.documentElement;
+	document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => {
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		try { localStorage.setItem('wajom-theme', next); } catch { /* private mode */ }
+	}));
+
+	const header = document.querySelector<HTMLElement>('header')!;
+
+	// One white bubble marks the current page, follows the pointer along the menu
+	// and rests on Kategori while its list is open.
+	const nav = header.querySelector<HTMLElement>('[data-glide]')!;
+	const bubble = nav.querySelector('i')!;
+	const items = [...nav.querySelectorAll<HTMLElement>('.item')];
+	const drop = nav.querySelector<HTMLElement>('.drop')!;
+	const more = drop.querySelector<HTMLButtonElement>('.more')!;
+	const panel = drop.querySelector<HTMLElement>('.panel')!;
+	const options = [...panel.querySelectorAll<HTMLAnchorElement>('a')];
+	const current = items.find((item) => item.matches('[aria-current], [data-current]'));
+	let hovered: HTMLElement | undefined;
+	let panelOpen = false;
+	const glide = () => {
+		const item = panelOpen ? more : hovered ?? current;
+		items.forEach((el) => el.classList.toggle('lit', el === item));
+		bubble.classList.toggle('on', Boolean(item?.offsetWidth));
+		if (!item) return;
+		bubble.style.width = `${item.offsetWidth}px`;
+		bubble.style.translate = `${item === more ? drop.offsetLeft : item.offsetLeft}px 0`;
+	};
+
+	// The list opens on hover (mouse), click, Enter, Space or the arrow keys.
+	let pinned = false; // opened or confirmed by a click, so the next click closes it
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const setPanel = (next: boolean, pin = false) => {
+		clearTimeout(timer);
+		panelOpen = next;
+		pinned = next && pin;
+		panel.classList.toggle('on', next);
+		more.setAttribute('aria-expanded', String(next));
+		glide();
+	};
+	const hoverPanel = (e: PointerEvent, next: boolean) => {
+		if (e.pointerType !== 'mouse') return;
+		clearTimeout(timer);
+		if (next !== panelOpen) timer = setTimeout(() => setPanel(next), next ? 60 : 240);
+	};
+
+	// Carry on if the visitor already opened the list with the CSS-only version.
+	const early = drop.matches(':hover, :focus-within');
+	header.classList.add('ready');
+	setPanel(early && more.offsetWidth > 0);
+	document.fonts.ready.then(glide);
+
+	items.forEach((item) => item.addEventListener('pointerenter', (e) => {
+		if (e.pointerType !== 'mouse') return;
+		// From nothing, the bubble appears in place instead of flying in from the left.
+		if (bubble.classList.contains('on')) nav.classList.add('gliding');
+		else nav.classList.remove('gliding');
+		hovered = item;
+		glide();
+	}));
+	nav.addEventListener('pointerleave', () => { hovered = undefined; glide(); });
+	drop.addEventListener('pointerenter', (e) => hoverPanel(e, true));
+	drop.addEventListener('pointerleave', (e) => hoverPanel(e, false));
+	more.addEventListener('click', () => setPanel(!(panelOpen && pinned), true));
+	drop.addEventListener('focusout', (e) => { if (e.relatedTarget instanceof Node && !drop.contains(e.relatedTarget)) setPanel(false); });
+	document.addEventListener('pointerdown', (e) => { if (panelOpen && e.target instanceof Node && !drop.contains(e.target)) setPanel(false); });
+	drop.addEventListener('keydown', (e) => {
+		const at = options.indexOf(document.activeElement as HTMLAnchorElement);
+		const last = options.length - 1;
+		const to = { ArrowDown: at < last ? at + 1 : 0, ArrowUp: at > 0 ? at - 1 : last, Home: 0, End: last }[e.key];
+		if (to === undefined || (at < 0 && !e.key.startsWith('Arrow'))) return;
+		e.preventDefault();
+		if (!panelOpen) setPanel(true, true);
+		options[to].focus();
+	});
+
+	const burger = header.querySelector<HTMLButtonElement>('.burger')!;
+	const sheet = header.querySelector<HTMLElement>('.sheet')!;
+	const setMenu = (open: boolean) => {
+		header.classList.toggle('open', open);
+		burger.setAttribute('aria-expanded', String(open));
+		burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+		sheet.inert = !open;
+		root.style.overflow = open ? 'hidden' : '';
+		document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => (el.inert = open));
+	};
+	burger.addEventListener('click', () => setMenu(!header.classList.contains('open')));
+	document.addEventListener('keydown', (e) => {
+		if (e.key !== 'Escape') return;
+		if (header.classList.contains('open')) { setMenu(false); burger.focus(); }
+		else if (panelOpen) { setPanel(false); more.focus(); }
+	});
+	matchMedia('(min-width: 901px)').addEventListener('change', () => { setMenu(false); setPanel(false); });
+</script>

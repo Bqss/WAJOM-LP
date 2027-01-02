@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { getAllPosts, getCategoryCounts, getRelatedPosts, type Post } from '../../lib/posts';
+import { EXTERNAL, SITE, absoluteUrl, readingTimeLabel } from '../../lib/site';
+import { postSchemaNodes } from '../../lib/schema';
+
+export function getStaticPaths() {
+	return getAllPosts().map((post) => ({
+		params: { slug: post.slug },
+		props: { post }
+	}));
+}
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+
+const articleUrl = absoluteUrl(`/post/${post.slug}`);
+const categoryUrl = `/kategori/${post.category.slug}`;
+const related = getRelatedPosts(post, 3);
+const toc = post.toc;
+const hasToc = toc.length > 1;
+const counts = getCategoryCounts();
+
+const whatsappShare = `https://wa.me/?text=${encodeURIComponent(`${post.title} ${articleUrl}`)}`;
+const ogImage = post.ogImage || post.cover || SITE.defaultImage;
+const jsonLd = postSchemaNodes(post);
+---
+
+<BaseLayout
+	title={post.title}
+	description={post.description}
+	canonicalPath={`/post/${post.slug}`}
+	image={ogImage}
+	imageAlt={post.coverAlt}
+	type="article"
+	article={{ publishedTime: post.dateIso, modifiedTime: post.modifiedIso, section: post.category.name, tags: [post.category.name], author: post.author }}
+	jsonLd={jsonLd}
+>
+	<div class="progress" aria-hidden="true"><i data-reading-progress-bar></i></div>
+
+	<article data-article>
+		<header class="head">
+			<div class="wrap">
+				<nav class="crumbs" aria-label="Laluan halaman"><a href="/">Utama</a> <span aria-hidden="true">/</span> <a href="/posts">Semua artikel</a> <span aria-hidden="true">/</span> <a href={categoryUrl}>{post.category.name}</a></nav>
+				<h1>{post.title}</h1>
+				<p class="lead">{post.description}</p>
+				<div class="byline">
+					<a class="mark" href={EXTERNAL.landingHome} aria-hidden="true" tabindex="-1"><img src="/favicon.svg" alt="" width="52" height="52" /></a>
+					<p><span class="sr-only">Ditulis oleh </span><a href={EXTERNAL.landingHome} rel="author">{post.author}</a></p>
+					<p class="meta"><time datetime={post.date}>{post.dateLabel}</time><span>{readingTimeLabel(post.readTime)}</span></p>
+				</div>
+			</div>
+		</header>
+
+		{post.cover && <div class="wrap"><img class="cover" src={post.cover} alt={post.coverAlt} width="1200" height="675" fetchpriority="high" decoding="async" /></div>}
+
+		<div class="wrap layout">
+			<div class="main">
+				{hasToc && <details class="toc-small" data-toc-mobile><summary>Isi kandungan</summary><TableOfContents items={toc} /></details>}
+				<div class="prose" set:html={post.html} />
+
+				<section class="explore" aria-labelledby="explore-title">
+					<h2 id="explore-title">Terokai Wajom</h2>
+					<ul>
+						<li><a href={EXTERNAL.features}>Ciri automasi WhatsApp</a></li>
+						<li><a href={EXTERNAL.pricing}>Harga pelan Wajom</a></li>
+						<li><a href={EXTERNAL.tutorials}>Tutorial langkah demi langkah</a></li>
+						<li><a href={EXTERNAL.course}>Kelas Wajom</a></li>
+					</ul>
+				</section>
+
+				<div class="share">
+					<a class="btn" href={whatsappShare} target="_blank" rel="noopener noreferrer">Kongsi di WhatsApp</a>
+					<button class="btn line" type="button" data-copy-link data-url={articleUrl}><span data-copy-label>Salin pautan</span></button>
+				</div>
+				<p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+			</div>
+
+			<aside aria-label="Navigasi artikel">
+				<div class="follow">
+					<div>
+						{hasToc && <nav class="block toc-large" aria-labelledby="toc-title"><h2 id="toc-title">Isi kandungan</h2><TableOfContents items={toc} /></nav>}
+						<section class="promo">
+							<h2>Follow-up berjalan, walaupun laptop ditutup.</h2>
+							<p>Percuma 7 hari, atau sehingga 100 mesej.</p>
+							<a class="btn white" href={EXTERNAL.register}>Cuba percuma</a>
+						</section>
+					</div>
+				</div>
+				<nav class="block" aria-labelledby="cats-title">
+					<h2 id="cats-title">Kategori</h2>
+					<ul class="cats">
+						{counts.map(({ category, count }) => <li><a href={`/kategori/${category.slug}`}>{category.name}<span>{count}</span></a></li>)}
+					</ul>
+				</nav>
+			</aside>
+		</div>
+	</article>
+
+	{related.length > 0 && (
+		<section class="section related" aria-labelledby="related-title">
+			<div class="wrap">
+				<div class="section-head"><h2 class="h2" id="related-title">Baca seterusnya</h2><a class="link" href="/posts">Lihat semua artikel</a></div>
+				<div class="post-grid">{related.map((item) => <PostCard post={item} />)}</div>
+			</div>
+		</section>
+	)}
+
+	<CtaBanner />
+</BaseLayout>
+
+<style>
+	.progress { position: sticky; z-index: 60; top: 0; height: 4px; margin-bottom: -4px; }
+	.progress i { display: block; height: 100%; background: var(--green); transform: scaleX(0); transform-origin: 0 50%; }
+
+	.head { padding: clamp(40px, 5vw, 72px) 0 clamp(36px, 4vw, 56px); text-align: center; }
+	.head h1 { max-width: 18em; margin: 0 auto; font: 700 clamp(1.875rem, 3.5vw, 2.875rem)/1.1 var(--serif); letter-spacing: -0.035em; }
+	.head .lead { margin-inline: auto; }
+	/* The Wajom mark signs the article. */
+	.byline { display: inline-grid; grid-template-columns: auto auto; column-gap: 14px; align-items: center; margin-top: 30px; text-align: left; }
+	.byline .mark { grid-row: span 2; }
+	.byline img { display: block; }
+	.byline p { margin: 0; line-height: 1.35; }
+	.byline p:not(.meta) { align-self: end; font-size: 1.125rem; }
+	.byline p > a { font-weight: 700; text-decoration: none; }
+	.byline p > a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+	.byline .meta { align-self: start; }
+	.cover { display: block; width: 100%; height: auto; border-radius: clamp(48px, 8vw, 120px) 0 0 0; }
+
+	.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(40px, 7vw, 104px); align-items: start; padding-top: clamp(40px, 5vw, 72px); padding-bottom: clamp(64px, 8vw, 112px); }
+	.main { width: 100%; min-width: 0; max-width: 760px; }
+	.explore { margin-top: 48px; padding: 28px 32px; border-radius: var(--r-shoulder); background: var(--mint); }
+	.explore h2 { margin: 0 0 14px; font: 600 1.1875rem/1.4 var(--sans); }
+	.explore ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
+	.explore a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-ink); font-weight: 600; text-underline-offset: 4px; }
+	.share { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--ink); }
+
+	/* The contents list travels with the reader. The lists of other articles wait at the end. */
+	aside { display: flex; flex-direction: column; gap: 44px; align-self: stretch; }
+	.follow { flex: 1; }
+	.follow > div { position: sticky; top: calc(var(--nav-h) + 32px); display: grid; gap: 36px; }
+	.block h2 { margin: 0 0 16px; font: 600 1.1875rem/1.4 var(--sans); }
+	aside ul { margin: 0; padding: 0; list-style: none; }
+	.cats a { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--rule-2); text-decoration: none; }
+	.cats span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+	.related { border-top: 1px solid var(--rule-2); }
+	.promo { padding: 36px 32px 32px; border-radius: var(--r-shoulder); background: var(--deep); color: #fff; }
+	.promo h2 { margin: 0; font: 700 1.5rem/1.15 var(--serif); letter-spacing: -0.025em; }
+	.promo p { margin: 12px 0 24px; }
+
+	.toc-small { display: none; margin-bottom: 36px; padding: 16px 22px; border-radius: var(--r-bubble); background: var(--mint); }
+	.toc-small summary { font-weight: 600; cursor: pointer; }
+	.toc-small[open] summary { margin-bottom: 12px; }
+
+	@media (max-width: 1000px) {
+		.layout { grid-template-columns: minmax(0, 1fr); }
+		.main { margin: 0 auto; }
+		.toc-large { display: none; }
+		.follow > div { position: static; }
+		.toc-small { display: block; }
+	}
+	@media (min-width: 1001px) and (max-height: 820px) { .follow .promo { display: none; } }
+	@media (max-width: 480px) { .share .btn { width: 100%; } .explore { padding: 24px 24px; } .explore ul { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+	const article = document.querySelector<HTMLElement>('[data-article]');
+
+	if (article) {
+		/* ---------------------------------------------------------------
+		   Reading progress bar
+		   --------------------------------------------------------------- */
+		const progressBar = document.querySelector<HTMLElement>('[data-reading-progress-bar]');
+
+		const updateProgress = () => {
+			if (!progressBar) return;
+			const rect = article.getBoundingClientRect();
+			const articleTop = window.scrollY + rect.top;
+			const articleHeight = article.offsetHeight;
+			const start = articleTop - 80;
+			const end = articleTop + articleHeight - window.innerHeight * 0.72;
+			const span = Math.max(1, end - start);
+			const progress = Math.min(1, Math.max(0, (window.scrollY - start) / span));
+			progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+		};
+
+		/* ---------------------------------------------------------------
+		   Table of contents scrollspy (desktop rail + mobile disclosure)
+		   --------------------------------------------------------------- */
+		const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+		const seenIds = new Set<string>();
+		const tocHeadings: { id: string; el: HTMLElement }[] = [];
+
+		for (const link of tocLinks) {
+			const id = link.dataset.tocLink;
+			if (!id || seenIds.has(id)) continue;
+			seenIds.add(id);
+			const el = document.getElementById(id);
+			if (el) tocHeadings.push({ id, el });
+		}
+
+		let activeId = '__none__';
+
+		const setActiveHeading = (id: string) => {
+			if (id === activeId) return;
+			activeId = id;
+			for (const link of tocLinks) {
+				const isActive = link.dataset.tocLink === id;
+				if (isActive) link.setAttribute('aria-current', 'location');
+				else link.removeAttribute('aria-current');
+			}
+		};
+
+		const updateScrollspy = () => {
+			if (tocHeadings.length === 0) return;
+			const offset = 150;
+			let current = '';
+			for (const heading of tocHeadings) {
+				if (heading.el.getBoundingClientRect().top - offset <= 0) current = heading.id;
+				else break;
+			}
+			setActiveHeading(current);
+		};
+
+		// Close the mobile TOC after choosing a section.
+		const mobileToc = document.querySelector<HTMLDetailsElement>('[data-toc-mobile]');
+		if (mobileToc) {
+			mobileToc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+				link.addEventListener('click', () => {
+					mobileToc.open = false;
+				});
+			});
+		}
+
+		/* ---------------------------------------------------------------
+		   Copy link buttons with accessible feedback
+		   --------------------------------------------------------------- */
+		const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-link]'));
+		const statusEl = document.querySelector<HTMLElement>('[data-copy-status]');
+		let feedbackTimer = 0;
+
+		const copyToClipboard = async (text: string): Promise<boolean> => {
+			try {
+				if (navigator.clipboard && window.isSecureContext) {
+					await navigator.clipboard.writeText(text);
+					return true;
+				}
+			} catch {
+				// fall through to the legacy path
+			}
+
+			try {
+				const area = document.createElement('textarea');
+				area.value = text;
+				area.setAttribute('readonly', '');
+				area.style.position = 'fixed';
+				area.style.top = '0';
+				area.style.left = '-9999px';
+				document.body.appendChild(area);
+				area.select();
+				// Legacy fallback for browsers without the async Clipboard API.
+				const legacyDoc = document as unknown as { execCommand?: (command: string) => boolean };
+				const ok = typeof legacyDoc.execCommand === 'function' ? legacyDoc.execCommand('copy') : false;
+				area.remove();
+				return ok;
+			} catch {
+				return false;
+			}
+		};
+
+		const resetCopyButtons = () => {
+			for (const button of copyButtons) {
+				button.classList.remove('is-copied');
+				const label = button.querySelector<HTMLElement>('[data-copy-label]');
+				if (label) label.textContent = 'Salin pautan';
+			}
+		};
+
+		for (const button of copyButtons) {
+			button.addEventListener('click', async () => {
+				const url = button.dataset.url || window.location.href;
+				window.clearTimeout(feedbackTimer);
+				resetCopyButtons();
+
+				const ok = await copyToClipboard(url);
+				if (ok) {
+					button.classList.add('is-copied');
+					const label = button.querySelector<HTMLElement>('[data-copy-label]');
+					if (label) label.textContent = 'Pautan disalin';
+				}
+
+				if (statusEl) {
+					statusEl.textContent = ok
+						? 'Pautan artikel sudah disalin.'
+						: 'Pautan tidak dapat disalin secara automatik. Salin terus dari bar alamat browser.';
+				}
+
+				feedbackTimer = window.setTimeout(() => {
+					resetCopyButtons();
+					if (statusEl) statusEl.textContent = '';
+				}, 2600);
+			});
+		}
+
+		/* ---------------------------------------------------------------
+		   Shared rAF-throttled scroll handling
+		   --------------------------------------------------------------- */
+		let ticking = false;
+		const update = () => {
+			ticking = false;
+			updateProgress();
+			updateScrollspy();
+		};
+		const requestUpdate = () => {
+			if (ticking) return;
+			ticking = true;
+			window.requestAnimationFrame(update);
+		};
+
+		window.addEventListener('scroll', requestUpdate, { passive: true });
+		window.addEventListener('resize', requestUpdate);
+		update();
+	}
+</script>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import SearchForm from '../components/SearchForm.astro';
+import { getLatestPosts } from '../lib/posts';
+
+const latest = getLatestPosts(3);
+---
+
+<BaseLayout title="Halaman tidak dijumpai | Blog Wajom" description="Halaman ini tiada atau sudah dipindahkan. Cari topik yang anda perlukan di Blog Wajom." canonicalPath="/404" noindex>
+	<section class="archive-head">
+		<div class="wrap">
+			<h1 class="h1">Halaman ini tiada.</h1>
+			<p class="lead">Mungkin pautannya tersalah taip, atau artikelnya sudah dipindahkan. Cuba cari topiknya.</p>
+			<SearchForm />
+		</div>
+	</section>
+	<section class="section" aria-labelledby="latest-title">
+		<div class="wrap">
+			<div class="section-head"><h2 class="h2" id="latest-title">Artikel terbaru</h2><a class="link" href="/posts">Lihat semua artikel</a></div>
+			<div class="post-grid">{latest.map((post) => <PostCard post={post} />)}</div>
+		</div>
+	</section>
+</BaseLayout>

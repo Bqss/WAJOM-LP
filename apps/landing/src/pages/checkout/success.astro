@@ -1,0 +1,19 @@
+---
+import { OG_IMAGES } from '$lib/seo';
+import Layout from '../../layouts/Layout.astro';
+import CheckoutSuccessPage from '../../components/pages/CheckoutSuccessPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seo: SEOProps = {
+	title: 'Pembayaran berjaya untuk kelas Smart Campaign Wajom',
+	description: 'Pendaftaran dan pembayaran anda bagi Kelas Setting Smart Campaign dan Agent AI Wajom telah berjaya disahkan. Semak e-mel anda untuk maklumat seterusnya.',
+	canonical: 'https://wajom.co/checkout/success',
+	ogImage: OG_IMAGES.course,
+	ogImageAlt: 'Halaman pembayaran berjaya kelas Wajom',
+	noindex: true
+};
+---
+
+<Layout {...seo}>
+	<CheckoutSuccessPage client:load />
+</Layout>

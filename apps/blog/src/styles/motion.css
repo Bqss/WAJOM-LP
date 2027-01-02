@@ -1,0 +1,113 @@
+/* Hero entrances (CSS-only, first paint) + shared motion guards.
+   Scroll reveals are set inline by scripts/scroll.ts only for below-fold elements. */
+
+:root {
+	--rv-shift: 16px;
+	--rv-rise: 14px;
+}
+@media (max-width: 640px) {
+	:root {
+		--rv-shift: 10px;
+		--rv-rise: 10px;
+	}
+}
+
+main {
+	overflow-x: clip;
+}
+
+@keyframes rv-hero-shift {
+	from {
+		translate: 0 var(--rv-shift, 16px);
+	}
+}
+@keyframes rv-hero-rise {
+	from {
+		opacity: 0;
+		translate: 0 var(--rv-rise, 14px);
+	}
+}
+@keyframes rv-hero-zoom {
+	from {
+		scale: 1.035;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Home hero: intro + lead post are above the fold. LCP h1/image move only, never fade. */
+	.hero .intro h1 {
+		animation: rv-hero-shift 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+	.hero .intro .find > p {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+	}
+	.hero .intro .find .search {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+	}
+	.lead-post > img {
+		animation: rv-hero-zoom 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+	.lead-post > .meta {
+		animation: rv-hero-rise 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+	}
+	.lead-post > h2 {
+		animation: rv-hero-rise 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+	}
+	.lead-post > .text {
+		animation: rv-hero-rise 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+	}
+
+	/* Archive headers (/posts, /kategori, /404) */
+	.archive-head .wrap > .crumbs {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+	}
+	.archive-head .wrap > .h1 {
+		animation: rv-hero-shift 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both;
+	}
+	.archive-head .wrap > .lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+	}
+	.archive-head .wrap > .search {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+
+	/* Article header */
+	header.head .crumbs {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+	}
+	header.head h1 {
+		animation: rv-hero-shift 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both;
+	}
+	header.head .lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+	}
+	header.head .byline {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+	/* Cover stays painted, only shifts slightly and comes to rest. */
+	article > .wrap > img.cover {
+		animation: rv-hero-shift 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(.hero, .archive-head, header.head) *,
+	:is(.hero, .archive-head, header.head) {
+		animation: none !important;
+	}
+}
+
+@media print {
+	[data-rv-hidden] {
+		opacity: 1 !important;
+		transform: none !important;
+		clip-path: none !important;
+	}
+	:is(.hero, .archive-head, header.head),
+	:is(.hero, .archive-head, header.head) * {
+		animation: none !important;
+		opacity: 1 !important;
+		translate: none !important;
+		scale: none !important;
+	}
+}

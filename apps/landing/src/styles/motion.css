@@ -1,0 +1,176 @@
+/* Hero entrances (CSS-only, first paint) + shared motion guards.
+   Scroll reveals are set inline by scroll.ts only for below-fold elements. */
+
+:root {
+	--rv-shift: 16px;
+	--rv-rise: 14px;
+}
+@media (max-width: 640px) {
+	:root {
+		--rv-shift: 10px;
+		--rv-rise: 10px;
+	}
+}
+
+main {
+	overflow-x: clip;
+}
+
+@keyframes rv-hero-shift {
+	from {
+		translate: 0 var(--rv-shift, 16px);
+	}
+}
+@keyframes rv-hero-rise {
+	from {
+		opacity: 0;
+		translate: 0 var(--rv-rise, 14px);
+	}
+}
+@keyframes rv-hero-zoom {
+	from {
+		scale: 1.035;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Headings and hero images move only, never fade (LCP stays painted). */
+	:is(.night, .hero, .hello, .opening, section.top, .finder, header.head) :is(h1, .b-h1, .b-h2) {
+		animation: rv-hero-shift 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+
+	/* Home */
+	.night .words > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.night .words > .b-actions {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+
+	/* About */
+	.hello .text > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.hello .text > .b-actions {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+
+	/* Features + contact heroes */
+	.hero .words > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.hero .words > .b-actions,
+	.hero .words > .mail {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+
+	/* Pricing */
+	section.top .wrap > div:first-child > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	section.top fieldset {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+
+	/* Course */
+	.opening-copy > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.opening-copy > .b-actions {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+	.opening-copy > .when {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+	}
+
+	/* Contact composer: controls stay visible, only a small shift. */
+	.hero .composer {
+		animation: rv-hero-shift 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+	}
+
+	/* Tutorials finder */
+	.finder .ask > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.finder .ask > .b-search {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+	.finder .ask > .else {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+	}
+
+	/* Tutorial detail */
+	header.head .words > nav {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+	}
+	header.head .words > .b-lead {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	header.head .words > .meta {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+	header.head .panel {
+		animation: rv-hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+	}
+
+	/* Legal pages */
+	.hero .words > p {
+		animation: rv-hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.hero .picture {
+		animation: rv-hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+	.hero nav a:nth-child(1) {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+	}
+	.hero nav a:nth-child(2) {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both;
+	}
+	.hero nav a:nth-child(3) {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+	}
+	.hero nav a:nth-child(4) {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.29s both;
+	}
+	.hero nav a:nth-child(5) {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+	}
+
+	/* Checkout: light typography only, never fields, payment buttons or totals. */
+	.sales-closed .closed-card > h1, main .wrap > div:first-child:has(> .badge-tag) > h1 {
+		animation: rv-hero-shift 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+	.sales-closed .closed-card > p, main .wrap > div:first-child:has(> .badge-tag) > p {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+	.result-card > h1,
+	.result-card > .card-title {
+		animation: rv-hero-shift 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+	.result-card > p,
+	.result-card > .card-subtitle {
+		animation: rv-hero-rise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(.night, .hero, .hello, .opening, section.top, .finder, header.head, .closed-card, .result-card) *,
+	:is(.night, .hero, .hello, .opening, section.top, .finder, header.head, .closed-card, .result-card) {
+		animation: none !important;
+	}
+}
+
+@media print {
+	[data-rv-hidden] {
+		opacity: 1 !important;
+		transform: none !important;
+		clip-path: none !important;
+	}
+	:is(.night, .hero, .hello, .opening, section.top, .finder, header.head, .closed-card, .result-card),
+	:is(.night, .hero, .hello, .opening, section.top, .finder, header.head, .closed-card, .result-card) * {
+		animation: none !important;
+		opacity: 1 !important;
+		translate: none !important;
+		scale: none !important;
+	}
+}

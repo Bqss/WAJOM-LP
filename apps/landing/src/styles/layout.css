@@ -1,0 +1,411 @@
+@import "tailwindcss";
+
+/* Registered so they can be interpolated by keyframes and scroll timelines.
+   --wipe defaults to fully revealed: if a browser cannot animate it, the
+   after-state of the transformation grid is what stays on screen. */
+@property --wipe {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  /* Lets height/block-size transition to and from `auto`. */
+  interpolate-size: allow-keywords;
+
+  /* Brand constants (brand/Wajom-Brand-Guideline.pdf). Never theme these. */
+  --green: #189f77;
+  --deep: #0c5f48;
+  --bright: #4ec294;
+  --obsidian: #0a0f0d;
+
+  --bg: #ffffff;
+  --bg-2: #f2f9f7;
+  --bg-3: #e6f4ef;
+  --mint: #e6f4ef;
+  --rule: #dcebe5;
+  --rule-2: #c0dad0;
+  --ink: #0a0f0d;
+  --ink-2: #33433d;
+  --ink-3: #566860;
+  --brand-ink: #0c5f48;
+  --emerald: #189f77;
+  --emerald-2: #0c5f48;
+  --emerald-dim: #e6f4ef;
+  --emerald-glow: transparent;
+  --gold: #d4af37;
+  --gold-2: #e0be4f;
+  /* Gold is a fill colour. As text it only reads on dark, so light mode uses deep green. */
+  --gold-text: #0c5f48;
+  --gold-glow: transparent;
+  --ruby: #a8443f;
+  --ruby-glow: transparent;
+  --topbar-bg: #ffffff;
+  --cta-ink: #0a0f0d;
+  --code-blue: #0c5f48;
+
+  --serif: "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback", system-ui, sans-serif;
+  --sans: "Hanken Grotesk Variable", "Hanken Grotesk Fallback", system-ui, sans-serif;
+  /* Two typefaces only: the old italic and mono accents resolve to the body face. */
+  --accent-serif: var(--serif);
+  --mono: var(--sans);
+  --code: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --max: 1280px;
+  --gut: clamp(20px, 5vw, 56px);
+
+  /* Logo shapes: one round shoulder, one sharp corner; the chat bubble tail sits bottom left. */
+  --r-shoulder: clamp(36px, 5vw, 64px) 0 0 0;
+  --r-bubble: 24px 24px 24px 0;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --r-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Layer scale: 10 page, 50 topbar, 99 float, 100 modal */
+  --nav-h: 88px;
+}
+
+@media (max-width: 600px) {
+  :root { --nav-h: 78px; }
+}
+
+[data-theme="dark"] {
+  --gold-text: #e0be4f;
+  --bg: #0a0f0d;
+  --bg-2: #101815;
+  --bg-3: #16211d;
+  --mint: #0f1f1a;
+  --rule: #1f2e28;
+  --rule-2: #30453c;
+  --ink: #ffffff;
+  --ink-2: #c9d6d0;
+  --ink-3: #94a69e;
+  --brand-ink: #4ec294;
+  --emerald-2: #4ec294;
+  --emerald-dim: #0f2a21;
+  --ruby: #e08a86;
+  --topbar-bg: #0a0f0d;
+  --code-blue: #4ec294;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  transition: background 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: var(--emerald-dim);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gut);
+  width: 100%;
+}
+
+.rule {
+  height: 1px;
+  background: var(--rule);
+  border: 0;
+  margin: 0;
+}
+
+/* ── Scroll-driven reveal system ─────────────────
+   Content is only ever hidden when something is guaranteed to bring it back:
+   a native view() timeline, or the IntersectionObserver fallback once it has
+   actually been installed. Without either, everything renders plainly. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes reveal-slide {
+  from {
+    opacity: 0;
+    translate: -26px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  [data-reveal] {
+    opacity: 0;
+    translate: 0 22px;
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 8% cover 26%;
+  }
+
+  [data-reveal="left"] {
+    translate: -26px 0;
+    animation-name: reveal-slide;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  [data-reveal-js] [data-reveal] {
+    opacity: 0;
+    translate: 0 22px;
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out);
+  }
+
+  [data-reveal-js] [data-reveal="left"] {
+    translate: -26px 0;
+  }
+
+  [data-reveal-js] [data-reveal][data-revealed] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    translate: none;
+    animation: none;
+    transition: none;
+  }
+}
+
+.wa-float-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: #25D366;
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  text-decoration: none;
+}
+
+.wa-float-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.6);
+  color: #ffffff;
+}
+
+.wa-float-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+.hero {
+  padding: clamp(40px, 6vw, 76px) 0 clamp(48px, 8vw, 92px);
+  position: relative;
+  z-index: 1;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--cta-ink);
+  background: linear-gradient(135deg, var(--gold-2), var(--gold));
+  padding: 14px 32px;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px var(--gold-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.cta-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px var(--gold-glow);
+}
+
+.bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+section {
+  padding: clamp(50px, 7vw, 90px) 0;
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 13, 0.88);
+  backdrop-filter: blur(16px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-container {
+  background: var(--bg-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 840px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--ink-3);
+  font-size: 1.8rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: var(--ink);
+}
+
+.video-wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+}
+
+.video-wrapper iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.badge-tag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--gold-text);
+  background: var(--bg-2);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 5px 14px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.legal-card {
+  background: var(--bg-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 16px;
+  padding: clamp(24px, 4vw, 40px);
+  margin-bottom: 24px;
+}
+
+.legal-card h2 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  color: var(--emerald-2);
+  margin: 0 0 16px;
+}
+
+.legal-card p, .legal-card li {
+  font-size: 0.95rem;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+.legal-card ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 12px 0;
+}
+
+.legal-card li::marker {
+  color: var(--emerald-2);
+}
+
+.legal-card li {
+  margin-bottom: 8px;
+}
+footer {
+  margin-top: auto;
+}
+

@@ -1,0 +1,20 @@
+---
+import { CHECKOUT_META, checkoutGraph, OG_IMAGES } from '$lib/seo';
+import Layout from '../../layouts/Layout.astro';
+import CheckoutPage from '../../components/pages/CheckoutPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seo: SEOProps = {
+	...CHECKOUT_META,
+	canonical: 'https://wajom.co/checkout',
+	ogImage: OG_IMAGES.course,
+	ogImageAlt: 'Halaman checkout kelas Wajom',
+	ogType: 'website',
+	noindex: true,
+	jsonLd: checkoutGraph()
+};
+---
+
+<Layout {...seo}>
+	<CheckoutPage client:load />
+</Layout>

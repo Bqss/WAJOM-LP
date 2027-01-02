@@ -1,0 +1,84 @@
+---
+import Logo from './Logo.astro';
+import { CATEGORIES } from '../lib/posts';
+import { COMPANY, SSM_LABEL, WHATSAPP_LINK } from '../lib/company';
+import { EXTERNAL, SOCIAL } from '../lib/site';
+
+const columns = [
+	{ title: 'Pautan pantas', links: [['Mengenai kami', EXTERNAL.about], ['Ciri-ciri', EXTERNAL.features], ['Harga', EXTERNAL.pricing], ['Kelas Wajom', EXTERNAL.course], ['Tutorial', EXTERNAL.tutorials], ['RSS', '/rss.xml']] },
+	{ title: 'Kategori', links: CATEGORIES.map((c) => [c.name, `/kategori/${c.slug}`]) },
+	{ title: 'Polisi dan terma', links: [['Polisi Privasi', EXTERNAL.privacy], ['Terma Perkhidmatan', EXTERNAL.terms], ['Refund Policy', EXTERNAL.refund], ['Polisi Penghantaran & Pemulangan', EXTERNAL.shipping], ['Butiran Perkhidmatan', EXTERNAL.serviceDetail]] }
+];
+
+const socials = [
+	{
+		name: 'Instagram',
+		href: SOCIAL.instagram,
+		label: 'Wajom di Instagram, dibuka di tab baru',
+		path: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.25" fill="currentColor"/>'
+	},
+	{
+		name: 'Facebook',
+		href: SOCIAL.facebook,
+		label: 'Wajom di Facebook, dibuka di tab baru',
+		path: '<path fill="currentColor" d="M13.4 21v-7.6h2.6l.4-3h-3V8.7c0-.9.3-1.5 1.5-1.5h1.6V4.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2H7.5v3h2.6V21h3.3Z"/>'
+	}
+];
+---
+
+<footer>
+	<div class="wrap">
+		<div class="top">
+			<div class="brand">
+				<Logo />
+				<p>Automasi WhatsApp untuk leader pasukan di Malaysia.</p>
+				<ul class="social" aria-label="Akaun sosial Wajom">
+					{socials.map((social) => (
+						<li>
+							<a href={social.href} target="_blank" rel="me noopener" aria-label={social.label}>
+								<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" set:html={social.path} />
+								<span>{social.name}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+			{columns.map((c) => (
+				<nav aria-label={c.title}>
+					<h2>{c.title}</h2>
+					<ul>{c.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+				</nav>
+			))}
+			<div>
+				<h2>Hubungi kami</h2>
+				<ul>
+					<li><a href={WHATSAPP_LINK} target="_blank" rel="noopener">WhatsApp {COMPANY.phoneDisplay}</a></li>
+					<li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+					<li class="hours">{COMPANY.hours}</li>
+					<li><a href={EXTERNAL.contact}>Halaman hubungi kami</a></li>
+				</ul>
+			</div>
+		</div>
+		<p class="legal"><span>© {new Date().getFullYear()} {COMPANY.legalName}, {SSM_LABEL}</span><span>{COMPANY.address}</span></p>
+	</div>
+</footer>
+
+<style>
+	footer { --logo-bubble: #fff; --logo-w: var(--deep); --logo-text: #fff; padding: clamp(56px, 7vw, 88px) 0 40px; background: var(--deep); color: #fff; }
+	.top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr 1.4fr; gap: 40px; }
+	.brand p { max-width: 20em; margin: 20px 0 0; }
+	.social { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+	.social li { margin: 0; }
+	.social a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 99px; font-weight: 600; text-decoration: none; }
+	.social a:hover { background: rgb(255 255 255 / 0.12); text-decoration: none; }
+	.social svg { flex: none; }
+	.social span { line-height: 1; }
+	h2 { margin: 0 0 14px; font: 600 1.0625rem/1.4 var(--sans); }
+	ul { margin: 0; padding: 0; list-style: none; }
+	li a { display: inline-block; padding: 5px 0; text-decoration: none; }
+	.hours { padding: 5px 0; }
+	li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+	.legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; margin: 56px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.3); font-size: 1rem; }
+	@media (max-width: 1100px) { .top { grid-template-columns: 1fr 1fr; } .brand { grid-column: 1 / -1; } }
+	@media (max-width: 480px) { .top { grid-template-columns: 1fr; gap: 32px; } }
+</style>

@@ -1,0 +1,44 @@
+---
+import type { CategoryCount } from '../lib/posts';
+
+interface Props {
+	counts: CategoryCount[];
+	total: number;
+	/** "link" navigates to archive pages; "filter" powers client-side filtering on /posts. */
+	mode?: 'link' | 'filter';
+	/** Slug of the active category, or "all". Omit for no active pill. */
+	activeSlug?: string;
+	label?: string;
+}
+
+const { counts, total, mode = 'link', activeSlug, label = 'Kategori artikel' } = Astro.props;
+const isFilter = mode === 'filter';
+const items = [
+	{ slug: 'all', name: 'Semua', count: total, href: '/posts' },
+	...counts.map(({ category, count }) => ({
+		slug: category.slug,
+		name: category.name,
+		count,
+		href: isFilter ? `/posts?category=${category.slug}` : `/kategori/${category.slug}`
+	}))
+];
+---
+
+<nav class="pills" aria-label={label}>
+	{items.map((item) => (
+		<a
+			href={item.href}
+			class:list={['pill', { 'is-active': activeSlug === item.slug }]}
+			aria-current={activeSlug === item.slug ? (isFilter ? 'true' : 'page') : undefined}
+			data-filter-pill={isFilter ? item.slug : undefined}
+		><span class="pill__label">{item.name}</span><small>{item.count}</small></a>
+	))}
+</nav>
+
+<style>
+	.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+	.pill { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 99px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--rule-2); font-weight: 600; text-decoration: none; }
+	.pill:hover { box-shadow: inset 0 0 0 2px var(--green); }
+	.pill.is-active { background: var(--deep); box-shadow: none; color: #fff; }
+	small { margin-left: 7px; font-size: 1em; font-weight: 500; opacity: 0.75; font-variant-numeric: tabular-nums; }
+</style>

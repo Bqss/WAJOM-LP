@@ -1,0 +1,83 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TutorialDetailPage from '../../components/pages/TutorialDetailPage.svelte';
+import { tutorials, type Tutorial } from '$lib/data/tutorials.ms';
+import { toTutorialMeta } from '$lib/data/tutorialLoader';
+import {
+	applyTutorialSeo,
+	OG_IMAGES,
+	parseDisplayDate,
+	tutorialGraph,
+	type SEOProps
+} from '$lib/seo';
+
+const rawSlug = (Astro.params.slug ?? '').toLowerCase().trim();
+
+// Match slug with fallback for typo in original site URL (e.g. ccara vs cara)
+const index = tutorials.findIndex((t) => {
+	const s = t.slug.toLowerCase();
+	return (
+		s === rawSlug ||
+		s === rawSlug.replace(/^c+ara/, 'cara') ||
+		s.replace(/^c+ara/, 'cara') === rawSlug
+	);
+});
+
+const isFound = index !== -1;
+if (!isFound) {
+	Astro.response.status = 404;
+}
+
+const tutorial: Tutorial | null = isFound ? applyTutorialSeo(tutorials[index]) : null;
+const prevTutorial =
+	isFound && index > 0 ? toTutorialMeta(applyTutorialSeo(tutorials[index - 1])) : null;
+const nextTutorial =
+	isFound && index < tutorials.length - 1 ? toTutorialMeta(applyTutorialSeo(tutorials[index + 1])) : null;
+
+const seo: SEOProps = tutorial
+	? {
+			title: tutorial.title,
+			description: tutorial.description,
+			canonical: `/tutorials/${tutorial.slug}`,
+			ogImage: OG_IMAGES.tutorials,
+			ogImageAlt: tutorial.title,
+			ogType: 'article',
+			modifiedTime: parseDisplayDate(tutorial.date),
+			author: tutorial.author,
+			jsonLd: tutorialGraph(tutorial)
+		}
+	: {
+			title: 'Tutorial tidak dijumpai',
+			description: 'Halaman tutorial yang anda cari tidak wujud atau telah dipindahkan.',
+			canonical: `/tutorials/${rawSlug}`,
+			ogImage: OG_IMAGES.tutorials,
+			ogImageAlt: 'Tutorial Wajom',
+			ogType: 'article'
+		};
+---
+
+<Layout {...seo}>
+	{
+		tutorial ? (
+			<TutorialDetailPage
+				client:load
+				tutorial={tutorial}
+				prevTutorial={prevTutorial}
+				nextTutorial={nextTutorial}
+			/>
+		) : (
+			<section style="padding: 120px 0; text-align: center;">
+				<div class="wrap">
+					<span class="badge-tag">404</span>
+					<h1 style="font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.8rem); margin: 16px 0 12px;">
+						Tutorial tidak dijumpai
+					</h1>
+					<p style="color: var(--ink-2); margin: 0 auto 28px; max-width: 48ch;">
+						Halaman tutorial yang anda cari tidak wujud atau telah dipindahkan.
+					</p>
+					<a class="cta-primary" href="/tutorials">Kembali ke Senarai Tutorial</a>
+				</div>
+			</section>
+		)
+	}
+</Layout>

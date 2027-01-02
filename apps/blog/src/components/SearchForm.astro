@@ -1,0 +1,14 @@
+---
+interface Props {
+	id?: string;
+	placeholder?: string;
+}
+
+const { id = 'cari-artikel', placeholder = 'Contoh: follow-up' } = Astro.props;
+---
+
+<form class="search" action="/posts" method="get" role="search">
+	<label class="sr-only" for={id}>Cari artikel</label>
+	<input id={id} type="search" name="q" placeholder={placeholder} autocomplete="off" />
+	<button class="btn" type="submit">Cari</button>
+</form>

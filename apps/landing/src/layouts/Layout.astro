@@ -1,0 +1,148 @@
+---
+import '../styles/fonts.css';
+import '../styles/layout.css';
+import '../styles/brand.css';
+import '../styles/motion.css';
+import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import hankenFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import SEO from '../components/SEO.astro';
+import Header from '$lib/components/Header.svelte';
+import Footer from '$lib/components/Footer.svelte';
+import FloatingWhatsApp from '$lib/components/FloatingWhatsApp.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seoProps = Astro.props as SEOProps;
+// Checkout pages record conversion events, so GTM still loads immediately there.
+const immediateGtm = Astro.url.pathname.startsWith('/checkout');
+---
+
+<!doctype html>
+<html lang="ms" data-theme="light" data-locale="ms">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/brand/mark.svg" />
+		<link rel="icon" type="image/png" href="/logo.png" />
+		<meta name="color-scheme" content="light dark" />
+		<link rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin="anonymous" />
+		<link rel="preload" href={hankenFont} as="font" type="font/woff2" crossorigin="anonymous" />
+		<script is:inline>
+			window.dataLayer = window.dataLayer || [];
+			window.__WAJOM_PIXEL_ID__ = '1485076813056641';
+		</script>
+		{
+			immediateGtm ? (
+				<script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+				new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+				j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+				'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+				})(window,document,'script','dataLayer','GTM-KXJ4FPXH');</script>
+			) : (
+				<script is:inline>
+					(function (w, d, s, l, i) {
+						w[l] = w[l] || [];
+						w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+						var loaded = false;
+						function load() {
+							if (loaded) return;
+							loaded = true;
+							var f = d.getElementsByTagName(s)[0];
+							var j = d.createElement(s);
+							var dl = l != 'dataLayer' ? '&l=' + l : '';
+							j.async = true;
+							j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+							f.parentNode.insertBefore(j, f);
+						}
+						w.__wajomLoadGtm = load;
+						['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+							w.addEventListener(evt, load, { once: true, passive: true, capture: true });
+						});
+						var arm = function () {
+							var schedule = function () {
+								if (typeof w.requestIdleCallback === 'function') {
+									w.requestIdleCallback(load, { timeout: 1500 });
+								} else {
+									w.setTimeout(load, 1500);
+								}
+							};
+							w.setTimeout(schedule, 2000);
+							w.setTimeout(load, 4000);
+						};
+						if (d.readyState === 'complete') arm();
+						else w.addEventListener('load', arm, { once: true });
+					})(window, document, 'script', 'dataLayer', 'GTM-KXJ4FPXH');
+				</script>
+			)
+		}
+		<!-- End Google Tag Manager -->
+		<script is:inline>
+			(function () {
+				try {
+					var theme = localStorage.getItem("wajom-theme");
+					if (theme !== "dark") { theme = "light"; }
+					document.documentElement.setAttribute("data-theme", theme);
+
+					var language = localStorage.getItem("wajom-language");
+					if (language !== "ms" && language !== "en") { language = "ms"; }
+					document.documentElement.lang = language;
+					document.documentElement.dataset.locale = language;
+				} catch (e) {
+					document.documentElement.setAttribute("data-theme", "light");
+					document.documentElement.lang = "ms";
+					document.documentElement.dataset.locale = "ms";
+				}
+			})();
+		</script>
+		<SEO {...seoProps} />
+	</head>
+	<body>
+		<!-- Google Tag Manager (noscript) -->
+		<noscript><iframe title="gtm" src="https://www.googletagmanager.com/ns.html?id=GTM-KXJ4FPXH"
+		height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+		<div style="display: contents">
+			<div class="relative z-10 flex min-h-screen flex-col">
+				<Header client:load path={Astro.url.pathname} />
+				<main class="flex-grow">
+					<slot />
+				</main>
+				<Footer client:load />
+			</div>
+			<FloatingWhatsApp client:load />
+		</div>
+		<script>
+			import { initLandingTracking, trackPageView } from '$lib/tracking';
+
+			initLandingTracking();
+			trackPageView();
+		</script>
+		<script>
+			const startScroll = () => {
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				import('../lib/scroll')
+					.then(({ initScroll }) => initScroll())
+					.catch(() => {});
+			};
+			const scrollWhenIdle = () => {
+				const idle = window as Window & {
+					requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+				};
+				if (typeof idle.requestIdleCallback === 'function') {
+					idle.requestIdleCallback(startScroll, { timeout: 1500 });
+				} else {
+					window.setTimeout(startScroll, 200);
+				}
+			};
+			const waitForHydration = (attempt = 0) => {
+				if (document.querySelector('astro-island[ssr]') && attempt < 30) {
+					window.setTimeout(() => waitForHydration(attempt + 1), 100);
+					return;
+				}
+				scrollWhenIdle();
+			};
+			const onLoad = () => waitForHydration();
+			if (document.readyState === 'complete') onLoad();
+			else window.addEventListener('load', onLoad, { once: true });
+		</script>
+	</body>
+</html>

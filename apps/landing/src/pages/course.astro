@@ -1,0 +1,21 @@
+---
+import { ACTIVE_COURSE } from '$lib/data/course';
+import { courseGraph, OG_IMAGES } from '$lib/seo';
+import Layout from '../layouts/Layout.astro';
+import CoursePage from '../components/pages/CoursePage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const price = ACTIVE_COURSE.price;
+const seo: SEOProps = {
+	title: `Kelas Wajom RM${price}: hantar voice note, AI buat kerja`,
+	description: `Kelas Wajom RM${price} bersama Hamizah Hamdan. Hantar voice note, dan AI siapkan copywriting, follow-up serta Agent AI dalam Wajom. Rakaman video disertakan.`,
+	canonical: 'https://wajom.co/course',
+	ogImage: OG_IMAGES.course,
+	ogImageAlt: `Kelas Wajom RM${price}: voice note je, AI buat kerja`,
+	jsonLd: courseGraph()
+};
+---
+
+<Layout {...seo}>
+	<CoursePage client:load />
+</Layout>

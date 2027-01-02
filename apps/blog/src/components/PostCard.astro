@@ -1,0 +1,40 @@
+---
+import type { Post } from '../lib/posts';
+import { readingTimeLabel } from '../lib/site';
+
+interface Props {
+	post: Post;
+	heading?: 'h2' | 'h3';
+	/** Cover beside the text, for a list with only one post. */
+	wide?: boolean;
+}
+
+const { post, heading: Heading = 'h3', wide = false } = Astro.props;
+---
+
+<article class:list={['card', { wide }]}>
+	{post.cover && <img src={post.cover} alt={post.coverAlt} width="1200" height="675" loading="lazy" decoding="async" />}
+	<p class="meta"><a href={`/kategori/${post.category.slug}`}>{post.category.name}</a><span>{readingTimeLabel(post.readTime)}</span></p>
+	<Heading><a href={`/post/${post.slug}`}>{post.title}</a></Heading>
+	<p class="text">{post.description}</p>
+</article>
+
+<style>
+	/* The title link stretches over the card; the category link stays on top of it. */
+	.card { position: relative; }
+	img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-shoulder); }
+	.meta { margin: 20px 0 10px; }
+	.meta a { position: relative; z-index: 1; }
+	h2, h3 { margin: 0; font: 700 1.3125rem/1.22 var(--serif); letter-spacing: -0.025em; }
+	h2 a, h3 a { text-decoration: none; }
+	h2 a::after, h3 a::after { content: ""; position: absolute; inset: 0; }
+	.card:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+	.text { display: -webkit-box; margin: 10px 0 0; overflow: hidden; color: var(--ink-2); -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+	@media (min-width: 761px) {
+		.wide { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(32px, 4vw, 56px); }
+		.wide img { grid-row: 1 / -1; }
+		.wide > :not(img) { grid-column: 2; }
+		.wide .meta { grid-row: 1; align-self: end; margin-top: 0; }
+		.wide :is(h2, h3) { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.14; }
+	}
+</style>

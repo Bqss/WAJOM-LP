@@ -1,54 +1,61 @@
-# sv
+# Wajom Monorepo
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Monorepo untuk aplikasi web Wajom (pnpm workspace + Astro).
 
-## Creating a project
+## Struktur
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
+```
+apps/
+  landing/   Landing page Wajom (wajom.co) — Astro SSR + Svelte islands
+  blog/      Blog Wajom (blog.wajom.co), Astro static, artikel tentang Wajom (Bahasa Melayu)
 ```
 
-To recreate this project with the same configuration:
+## Prasyarat
 
-```sh
-# recreate this project
-npx sv@0.17.0 create --template minimal --types ts --add tailwindcss="plugins:none" --install npm ./
+- Node.js >= 22.23.4
+- pnpm >= 10 (`corepack enable` atau install pnpm 10)
+
+## Menjalankan
+
+```bash
+pnpm install
+
+# Jalankan kedua-dua app serentak
+pnpm dev
+
+# Atau satu app sahaja
+pnpm dev:landing   # http://localhost:3001
+pnpm dev:blog      # http://localhost:4321
 ```
 
-## Developing
+## Build
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```bash
+pnpm build            # build semua app
+pnpm build:landing    # build landing -> apps/landing/dist
+pnpm build:blog       # build blog -> apps/blog/dist
+pnpm check            # astro check untuk semua app
 ```
 
-## Building
+## Environment
 
-To create a production version of your app:
+Salin fail contoh dan isi nilai yang perlu:
 
-```sh
-npm run build
+```bash
+cp apps/landing/.env.example apps/landing/.env
+cp apps/blog/.env.example apps/blog/.env
 ```
 
-You can preview the production build with `npm run preview`.
+- **Landing** (`apps/landing/.env`): `PUBLIC_API_BASE_URL`, `PORT`, `HOST`, `ORIGIN`, `GTM_ID`, `META_PIXEL_ID`, `META_CAPI_ENABLED`, `META_CAPI_ACCESS_TOKEN`, `META_CAPI_TEST_EVENT_CODE`.
+- **Blog** (`apps/blog/.env`): `PUBLIC_SITE_URL` (`https://blog.wajom.co`), `PUBLIC_LANDING_URL` (`https://wajom.co`), `PUBLIC_PORTAL_URL` (`https://portal.wajom.co`).
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Deploy (Production)
 
-## Course landing page
+- **Landing** ialah Node SSR server (Astro `@astrojs/node` standalone). Entrypoint: `apps/landing/dist/server/entry.mjs`, port default `3001`.
+- **Blog** ialah static site. Output: `apps/blog/dist` — serve melalui Caddy/static host pada `blog.wajom.co`.
+- Panduan lengkap deploy VPS: [deploy.md](deploy.md). Workflow VPS: `.github/workflows/deploy.yml`.
 
-The `/course` landing page sells the Kelas Setting Smart Campaign & Agent AI Wajom, a live Zoom class on setting up daily automated messages to WhatsApp groups for mutawif, Umrah & Travel agency owners and marketing teams. It supports Malay/English and the existing light/dark themes. Registration links use `/checkout`; mobile registration and WhatsApp controls share the bottom bar without covering the content.
+## Dokumentasi app
 
-The hero includes an animated WhatsApp-group chat (a CSS loop) and a one-shot text scramble on the eyebrow and on "setiap hari"/"every day" in the headline, via `scramble` in `src/lib/motion.ts`. Both are disabled under `prefers-reduced-motion`.
-
-The course hero shows registration, session details and benefits without a demo-video button.
-
-## Course webinar gallery
-
-The `/course` page also preserves screenshots from previous Wajom Chat AI Mastery webinars. Images are served from `static/gallery/course1.jpeg`, `course2.jpeg`, and `course3.jpeg`. Each gallery card opens a native dialog with previous/next controls, arrow-key navigation and Escape to close. Captions and intrinsic image dimensions live in `src/routes/course/+page.svelte`.
+- [apps/landing/README.md](apps/landing/README.md)
+- [apps/blog/README.md](apps/blog/README.md)

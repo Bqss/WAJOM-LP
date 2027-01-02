@@ -1,40 +1,18 @@
 {
-	"name": "newwajom",
+	"name": "wajom",
 	"private": true,
 	"version": "0.0.1",
-	"type": "module",
+	"packageManager": "pnpm@10.34.9",
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
-	},
-	"devDependencies": {
-		"@sveltejs/adapter-auto": "^7.0.1",
-		"@sveltejs/adapter-node": "^5.5.7",
-		"@sveltejs/kit": "^2.63.0",
-		"@sveltejs/vite-plugin-svelte": "^7.1.2",
-		"@tailwindcss/vite": "^4.3.0",
-		"@types/three": "^0.185.4",
-		"@types/turndown": "^5.0.6",
-		"svelte": "^5.56.1",
-		"svelte-check": "^4.6.0",
-		"tailwindcss": "^4.3.0",
-		"turndown": "^7.2.4",
-		"turndown-plugin-gfm": "^1.0.2",
-		"typescript": "^6.0.3",
-		"vite": "^8.0.16"
-	},
-	"dependencies": {
-		"@fontsource-variable/bricolage-grotesque": "^5.3.0",
-		"@fontsource-variable/hanken-grotesk": "^5.3.0",
-		"@fontsource-variable/jetbrains-mono": "^5.3.0",
-		"@fontsource-variable/newsreader": "^5.3.0",
-		"marked": "^18.1.2",
-		"mermaid": "^11.17.2",
-		"phosphor-svelte": "^3.1.0",
-		"three": "^0.185.1"
+		"dev": "pnpm --parallel --recursive dev",
+		"dev:landing": "pnpm --filter @wajom/landing dev",
+		"dev:blog": "pnpm --filter @wajom/blog dev",
+		"build": "pnpm --recursive build",
+		"build:landing": "pnpm --filter @wajom/landing build",
+		"build:blog": "pnpm --filter @wajom/blog build",
+		"preview:landing": "pnpm --filter @wajom/landing preview",
+		"preview:blog": "pnpm --filter @wajom/blog preview",
+		"check": "pnpm --recursive check",
+		"astro": "pnpm --filter @wajom/landing astro"
 	}
 }

@@ -1,0 +1,20 @@
+---
+import { featuresGraph, OG_IMAGES } from '$lib/seo';
+import Layout from '../layouts/Layout.astro';
+import FeaturesPage from '../components/pages/FeaturesPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seo: SEOProps = {
+	title: 'Ciri Wajom: setiap langkah prospek dari Hi hingga bayar',
+	description: 'Lihat 34 ciri Wajom ikut langkah prospek: kumpul nombor dari borang dan group, Agent AI jawab soalan, Auto follow-up, Smart Campaign dan salin setting team.',
+	canonical: 'https://wajom.co/features',
+	ogImage: OG_IMAGES.features,
+	ogImageAlt: 'Ciri Wajom dari prospek mula chat hingga bayar',
+	ogType: 'website',
+	jsonLd: featuresGraph()
+};
+---
+
+<Layout {...seo}>
+	<FeaturesPage client:load />
+</Layout>

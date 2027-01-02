@@ -1,0 +1,99 @@
+---
+import type { SEOProps } from '$lib/seo';
+import {
+	DEFAULT_SEO_TITLE,
+	DEFAULT_SEO_DESCRIPTION,
+	DEFAULT_SEO_CANONICAL,
+	DEFAULT_SEO_OG_IMAGE,
+	DEFAULT_SEO_OG_IMAGE_ALT,
+	DEFAULT_SEO_AUTHOR,
+	DEFAULT_ROBOTS,
+	NOINDEX_ROBOTS,
+	SITE_NAME,
+	SITE_LOCALE,
+	THEME_COLOR,
+	simplePageGraph,
+	toJsonLdGraph
+} from '$lib/seo';
+
+const {
+	title = DEFAULT_SEO_TITLE,
+	description = DEFAULT_SEO_DESCRIPTION,
+	canonical = DEFAULT_SEO_CANONICAL,
+	ogImage = DEFAULT_SEO_OG_IMAGE,
+	ogImageAlt = DEFAULT_SEO_OG_IMAGE_ALT,
+	ogType = 'website',
+	ogImageWidth,
+	ogImageHeight,
+	ogImageType,
+	publishedTime,
+	modifiedTime,
+	author = DEFAULT_SEO_AUTHOR,
+	robots,
+	noindex = false,
+	jsonLd
+} = Astro.props as SEOProps;
+
+const siteDomain = 'https://wajom.co';
+
+const formattedCanonical = canonical.startsWith('http')
+	? canonical
+	: `${siteDomain}${canonical.startsWith('/') ? canonical : '/' + canonical}`;
+
+const formattedOgImage = ogImage.startsWith('http')
+	? ogImage
+	: `${siteDomain}${ogImage.startsWith('/') ? ogImage : '/' + ogImage}`;
+
+const isPng = /\.png(?:\?|$)/i.test(formattedOgImage);
+const imageWidth = ogImageWidth ?? (isPng ? 1080 : 1200);
+const imageHeight = ogImageHeight ?? (isPng ? 1080 : 630);
+const imageType = ogImageType ?? (isPng ? 'image/png' : 'image/jpeg');
+
+const robotsContent = robots ?? (noindex ? NOINDEX_ROBOTS : DEFAULT_ROBOTS);
+
+const fallbackGraph = simplePageGraph({
+	path: formattedCanonical,
+	name: title,
+	description,
+	image: formattedOgImage,
+	imageAlt: ogImageAlt || title
+});
+const graph = toJsonLdGraph(jsonLd ?? fallbackGraph);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robotsContent} />
+<meta name="author" content={author} />
+<meta name="theme-color" content={THEME_COLOR} />
+<link rel="canonical" href={formattedCanonical} />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={formattedCanonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:locale" content={SITE_LOCALE} />
+<meta property="og:image" content={formattedOgImage} />
+<meta property="og:image:width" content={String(imageWidth)} />
+<meta property="og:image:height" content={String(imageHeight)} />
+<meta property="og:image:type" content={imageType} />
+<meta property="og:image:alt" content={ogImageAlt || title} />
+
+{publishedTime && <meta property="article:published_time" content={publishedTime} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+<!-- Twitter Cards -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={formattedOgImage} />
+<meta name="twitter:image:alt" content={ogImageAlt || title} />
+
+<!-- Structured data: one connected @graph per page -->
+{
+	graph && (
+		<script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+	)
+}

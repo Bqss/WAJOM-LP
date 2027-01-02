@@ -1,0 +1,86 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/hanken-grotesk';
+import '../styles/global.css';
+import '../styles/motion.css';
+
+import SeoHead from '../components/SeoHead.astro';
+import type { ArticleMeta } from '../components/SeoHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath?: string;
+	image?: string;
+	imageAlt?: string;
+	type?: 'website' | 'article';
+	article?: ArticleMeta;
+	noindex?: boolean;
+	jsonLd?: Record<string, unknown>[];
+	bodyClass?: string;
+}
+
+const {
+	title,
+	description,
+	canonicalPath,
+	image,
+	imageAlt,
+	type = 'website',
+	article,
+	noindex = false,
+	jsonLd = [],
+	bodyClass
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ms" data-theme="light">
+	<head>
+		<SeoHead
+			title={title}
+			description={description}
+			canonicalPath={canonicalPath}
+			image={image}
+			imageAlt={imageAlt}
+			type={type}
+			article={article}
+			noindex={noindex}
+			jsonLd={jsonLd}
+		/>
+		<script is:inline>
+			try { if (localStorage.getItem('wajom-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+		</script>
+	</head>
+	<body id="top" class={bodyClass}>
+		<a class="skip-link" href="#kandungan">Terus ke kandungan</a>
+		<Header />
+		<main id="kandungan" tabindex="-1">
+			<slot />
+		</main>
+		<Footer />
+		<script>
+			const startScroll = () => {
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				import('../scripts/scroll')
+					.then(({ initScroll }) => initScroll())
+					.catch(() => {});
+			};
+			const scrollWhenIdle = () => {
+				const idle = window as Window & {
+					requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+				};
+				if (typeof idle.requestIdleCallback === 'function') {
+					idle.requestIdleCallback(startScroll, { timeout: 1500 });
+				} else {
+					window.setTimeout(startScroll, 200);
+				}
+			};
+			const onLoad = () => scrollWhenIdle();
+			if (document.readyState === 'complete') onLoad();
+			else window.addEventListener('load', onLoad, { once: true });
+		</script>
+	</body>
+</html>

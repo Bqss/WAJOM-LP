@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryPills from '../../components/CategoryPills.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { getAllPosts, getCategoryCounts } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { archiveSchemaNodes } from '../../lib/schema';
+
+const posts = getAllPosts();
+const total = posts.length;
+const counts = getCategoryCounts();
+const lead = posts[0];
+
+const title = 'Semua artikel Blog Wajom: panduan WhatsApp untuk bisnes';
+const description =
+	'Semua artikel Blog Wajom tentang automasi WhatsApp, follow-up prospek, Agent AI, iklan click-to-WhatsApp dan broadcast, untuk peniaga di Malaysia.';
+const jsonLd = archiveSchemaNodes(description, posts);
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	canonicalPath="/posts"
+	image={lead?.ogImage || SITE.defaultImage}
+	imageAlt={lead ? lead.coverAlt : SITE.name}
+	jsonLd={jsonLd}
+>
+	<section class="archive-head">
+		<div class="wrap">
+			<nav class="crumbs" aria-label="Laluan halaman"><a href="/">Utama</a> <span aria-hidden="true">/</span> Semua artikel</nav>
+			<h1 class="h1">Semua artikel</h1>
+			<form class="search" action="/posts" method="get" role="search" data-filter-form>
+				<label class="sr-only" for="cari">Cari artikel</label>
+				<input id="cari" style="scroll-margin-top: 50vh" type="search" name="q" placeholder="Cari tajuk, topik atau kata kunci" autocomplete="off" data-filter-input />
+				<button class="btn" type="button" data-filter-clear hidden>Kosongkan</button>
+			</form>
+			<noscript><p>Carian memerlukan JavaScript. Semua artikel tetap dipaparkan di bawah.</p></noscript>
+		</div>
+	</section>
+
+	<section class="archive-body" aria-label="Senarai artikel">
+		<div class="wrap">
+			<CategoryPills counts={counts} total={total} mode="filter" activeSlug="all" label="Tapis artikel mengikut kategori" />
+			<p class="count" role="status" aria-live="polite" data-filter-count>Memaparkan {total} daripada {total} artikel</p>
+			<div class="post-grid" data-filter-grid>
+				{posts.map((post) => (
+					<div data-post-item data-category={post.category.slug} data-search={post.searchText}><PostCard post={post} heading="h2" /></div>
+				))}
+			</div>
+			<div class="empty" data-filter-empty hidden>
+				<h2>Tiada artikel yang sepadan</h2>
+				<p data-filter-empty-text>Cuba kata kunci lain atau pilih kategori yang lain.</p>
+				<button class="btn line" type="button" data-filter-reset>Tunjukkan semua</button>
+			</div>
+		</div>
+	</section>
+
+	<CtaBanner />
+</BaseLayout>
+
+<script>
+	// Search result views (?q= / ?category=) share this page's HTML, so mark
+	// them noindex in the browser and keep the canonical pointing at /posts.
+	if (new URLSearchParams(window.location.search).toString()) {
+		document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, follow');
+	}
+
+	const normalizeText = (value: string): string =>
+		value
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+	const form = document.querySelector<HTMLFormElement>('[data-filter-form]');
+	const grid = document.querySelector<HTMLElement>('[data-filter-grid]');
+
+	if (form && grid) {
+		const input = form.querySelector<HTMLInputElement>('[data-filter-input]');
+		const clearButton = form.querySelector<HTMLButtonElement>('[data-filter-clear]');
+		const pills = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-filter-pill]'));
+		const cells = Array.from(grid.querySelectorAll<HTMLElement>('[data-post-item]'));
+		const countEl = document.querySelector<HTMLElement>('[data-filter-count]');
+		const emptyEl = document.querySelector<HTMLElement>('[data-filter-empty]');
+		const emptyTextEl = document.querySelector<HTMLElement>('[data-filter-empty-text]');
+		const resetButton = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
+
+		if (input && clearButton) {
+			const total = cells.length;
+			const items = cells.map((cell) => ({
+				cell,
+				category: cell.dataset.category ?? '',
+				haystack: normalizeText(cell.dataset.search ?? '')
+			}));
+
+			const categoryLabels = new Map<string, string>();
+			const validCategories = new Set<string>();
+			for (const pill of pills) {
+				const slug = pill.dataset.filterPill ?? '';
+				if (slug && slug !== 'all') {
+					validCategories.add(slug);
+					const label = pill.querySelector<HTMLElement>('.pill__label')?.textContent?.trim();
+					categoryLabels.set(slug, label || slug);
+				}
+			}
+
+			const params = new URLSearchParams(window.location.search);
+			const requestedCategory = params.get('category') ?? 'all';
+			let activeCategory = validCategories.has(requestedCategory) ? requestedCategory : 'all';
+			input.value = params.get('q') ?? '';
+
+			const updateEmptyText = (query: string) => {
+				if (!emptyTextEl) return;
+				const parts: string[] = [];
+				if (query) parts.push(`untuk “${query}”`);
+				if (activeCategory !== 'all') {
+					parts.push(`dalam kategori ${categoryLabels.get(activeCategory) ?? activeCategory}`);
+				}
+				emptyTextEl.textContent = parts.length
+					? `Tiada artikel ${parts.join(' ')}. Cuba kata kunci lain atau pilih kategori yang lain.`
+					: 'Cuba kata kunci lain atau pilih kategori yang lain.';
+			};
+
+			const syncUrl = (query: string) => {
+				const next = new URLSearchParams();
+				if (query) next.set('q', query);
+				if (activeCategory !== 'all') next.set('category', activeCategory);
+				const queryString = next.toString();
+				const url = `${window.location.pathname}${queryString ? `?${queryString}` : ''}`;
+				window.history.replaceState(null, '', url);
+			};
+
+			const applyFilters = (updateUrl = true) => {
+				const rawQuery = input.value.trim();
+				const tokens = normalizeText(rawQuery).split(' ').filter(Boolean);
+				let visible = 0;
+
+				for (const item of items) {
+					const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+					const matchesQuery = tokens.every((token) => item.haystack.includes(token));
+					const show = matchesCategory && matchesQuery;
+					item.cell.hidden = !show;
+					if (show) visible += 1;
+				}
+
+				for (const pill of pills) {
+					const isActive = (pill.dataset.filterPill ?? 'all') === activeCategory;
+					pill.classList.toggle('is-active', isActive);
+					if (isActive) pill.setAttribute('aria-current', 'true');
+					else pill.removeAttribute('aria-current');
+				}
+
+				clearButton.hidden = input.value.length === 0;
+				if (countEl) countEl.textContent = `Memaparkan ${visible} daripada ${total} artikel`;
+				if (emptyEl) emptyEl.hidden = visible !== 0;
+
+				updateEmptyText(rawQuery);
+				if (updateUrl) syncUrl(rawQuery);
+			};
+
+			input.addEventListener('input', () => applyFilters());
+
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				applyFilters();
+			});
+
+			clearButton.addEventListener('click', () => {
+				input.value = '';
+				applyFilters();
+				input.focus();
+			});
+
+			resetButton?.addEventListener('click', () => {
+				input.value = '';
+				activeCategory = 'all';
+				applyFilters();
+				input.focus();
+			});
+
+			for (const pill of pills) {
+				pill.addEventListener('click', (event) => {
+					event.preventDefault();
+					const slug = pill.dataset.filterPill ?? 'all';
+					activeCategory = slug === 'all' || validCategories.has(slug) ? slug : 'all';
+					applyFilters();
+				});
+			}
+
+			document.addEventListener('keydown', (event) => {
+				if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+				const target = event.target as HTMLElement | null;
+				if (
+					target &&
+					(target.tagName === 'INPUT' ||
+						target.tagName === 'TEXTAREA' ||
+						target.tagName === 'SELECT' ||
+						target.isContentEditable)
+				) {
+					return;
+				}
+				event.preventDefault();
+				input.focus();
+				input.select();
+			});
+
+			// Initial state from ?q= and ?category=
+			applyFilters(false);
+		}
+	}
+</script>

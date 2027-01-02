@@ -1,0 +1,20 @@
+---
+import { aboutGraph, OG_IMAGES } from '$lib/seo';
+import Layout from '../layouts/Layout.astro';
+import AboutPage from '../components/pages/AboutPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seo: SEOProps = {
+	title: 'Tentang Wajom: pengasas, misi dan perniagaan berdaftar',
+	description: 'Kenali Hamizah Hamdan, pengasas Wajom, kenapa kami membina automasi WhatsApp dari Kota Tinggi, Johor, cerita logo dan perniagaan berdaftar SSM.',
+	canonical: 'https://wajom.co/about',
+	ogImage: OG_IMAGES.about,
+	ogImageAlt: 'Tentang Wajom: pengasas dan pasukan di Kota Tinggi, Johor',
+	ogType: 'website',
+	jsonLd: aboutGraph()
+};
+---
+
+<Layout {...seo}>
+	<AboutPage client:load />
+</Layout>

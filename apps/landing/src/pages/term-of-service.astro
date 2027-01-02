@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TermOfServicePage from '../components/pages/TermOfServicePage.svelte';
+import { LEGAL_SEO, OG_IMAGES, legalPageGraph, type SEOProps } from '$lib/seo';
+
+const meta = LEGAL_SEO.terms;
+
+const seo: SEOProps = {
+	title: meta.title,
+	description: meta.description,
+	canonical: meta.path,
+	ogImage: OG_IMAGES.legal,
+	ogImageAlt: meta.ogAlt,
+	ogType: 'website',
+	jsonLd: legalPageGraph('terms')
+};
+---
+
+<Layout {...seo}>
+	<TermOfServicePage client:load />
+</Layout>

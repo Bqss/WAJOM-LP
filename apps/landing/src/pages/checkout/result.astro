@@ -1,0 +1,27 @@
+---
+import { OG_IMAGES } from '$lib/seo';
+import Layout from '../../layouts/Layout.astro';
+import CheckoutResultPage from '../../components/pages/CheckoutResultPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const orderId = Astro.url.searchParams.get('order_id') || Astro.url.searchParams.get('reference') || '';
+const statusId = Astro.url.searchParams.get('status_id') || Astro.url.searchParams.get('status') || '1';
+const isSuccess = statusId === '1' || statusId === 'success' || statusId === 'paid';
+
+const seo: SEOProps = {
+	title: !orderId
+		? 'Status pendaftaran tidak dijumpai: kelas Smart Campaign'
+		: isSuccess
+			? 'Pengesahan pendaftaran berjaya: kelas Smart Campaign Wajom'
+			: 'Status pembayaran gagal: kelas Smart Campaign Wajom',
+	description: 'Semak status pendaftaran dan pembayaran Kelas Setting Smart Campaign dan Agent AI Wajom anda di halaman ini, sama ada pembayaran berjaya atau gagal.',
+	canonical: 'https://wajom.co/checkout/result',
+	ogImage: OG_IMAGES.course,
+	ogImageAlt: 'Halaman status pendaftaran kelas Wajom',
+	noindex: true
+};
+---
+
+<Layout {...seo}>
+	<CheckoutResultPage client:load />
+</Layout>

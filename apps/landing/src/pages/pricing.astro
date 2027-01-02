@@ -1,0 +1,20 @@
+---
+import { pricingGraph, OG_IMAGES } from '$lib/seo';
+import Layout from '../layouts/Layout.astro';
+import PricingPage from '../components/pages/PricingPage.svelte';
+import type { SEOProps } from '$lib/seo';
+
+const seo: SEOProps = {
+	title: 'Harga Wajom: pelan automasi WhatsApp dari RM49 sebulan',
+	description: 'Semua ciri ada dalam setiap pelan Wajom. Pilih 1, 3 atau 5 nombor WhatsApp pada RM49, RM89 atau RM149 sebulan, atau bayar setahun dan jimat. Cuba RM0.',
+	canonical: 'https://wajom.co/pricing',
+	ogImage: OG_IMAGES.pricing,
+	ogImageAlt: 'Pelan Wajom: 1, 3 dan 5 nombor WhatsApp dari RM49 sebulan',
+	ogType: 'website',
+	jsonLd: pricingGraph()
+};
+---
+
+<Layout {...seo}>
+	<PricingPage client:load />
+</Layout>

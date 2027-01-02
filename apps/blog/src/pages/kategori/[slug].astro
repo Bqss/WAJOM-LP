@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { CATEGORIES, getAllPosts, getCategoryTitle, getPostsByCategory, type Category } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { categorySchemaNodes } from '../../lib/schema';
+
+export function getStaticPaths() {
+	return CATEGORIES.map((category) => ({
+		params: { slug: category.slug },
+		props: { category }
+	}));
+}
+
+interface Props {
+	category: Category;
+}
+
+const { category } = Astro.props;
+const posts = getPostsByCategory(category.slug);
+const others = getAllPosts().filter((post) => post.category.slug !== category.slug).slice(0, 3);
+const title = getCategoryTitle(category);
+const description = category.description;
+const jsonLd = categorySchemaNodes(category, posts);
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	canonicalPath={`/kategori/${category.slug}`}
+	image={posts[0]?.ogImage || SITE.defaultImage}
+	imageAlt={posts[0]?.coverAlt ?? SITE.name}
+	jsonLd={jsonLd}
+>
+	<section class="archive-head">
+		<div class="wrap">
+			<nav class="crumbs" aria-label="Laluan halaman"><a href="/">Utama</a> <span aria-hidden="true">/</span> <a href="/posts">Semua artikel</a> <span aria-hidden="true">/</span> {category.name}</nav>
+			<h1 class="h1">{category.name}</h1>
+			<p class="lead">{category.description}</p>
+		</div>
+	</section>
+
+	<section class="archive-body" aria-label={`Artikel dalam kategori ${category.name}`}>
+		<div class="wrap">
+			<p class="count">{posts.length} artikel</p>
+			{posts.length === 1 ? (
+				<PostCard post={posts[0]} heading="h2" wide />
+			) : posts.length > 1 ? (
+				<div class="post-grid">{posts.map((post) => <PostCard post={post} heading="h2" />)}</div>
+			) : (
+				<div class="empty">
+					<h2>Belum ada artikel di sini lagi</h2>
+					<p>Baca artikel daripada kategori lain dahulu.</p>
+					<a class="btn line" href="/posts">Lihat semua artikel</a>
+				</div>
+			)}
+		</div>
+	</section>
+
+	{others.length > 0 && (
+		<section class="section others" aria-labelledby="others-title">
+			<div class="wrap">
+				<div class="section-head"><h2 class="h2" id="others-title">Daripada kategori lain</h2><a class="link" href="/posts">Lihat semua artikel</a></div>
+				<div class="post-grid">{others.map((post) => <PostCard post={post} />)}</div>
+			</div>
+		</section>
+	)}
+
+	<CtaBanner />
+</BaseLayout>
+
+<style>
+	.others { border-top: 1px solid var(--rule-2); }
+</style>

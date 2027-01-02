@@ -1,6 +1,6 @@
 # Deploy Wajom Landing + Blog (VPS + Caddy)
 
-Panduan deploy ke VPS produksi yang memakai **Caddy** dan folder project di `/home/admin/newwajom` (sesuaikan kalau nama foldernya lain).
+Panduan deploy ke VPS produksi yang memakai **Caddy** dan folder project di `/home/admin/WAJOM-LP` (sesuaikan kalau nama foldernya lain).
 
 ## Arsitektur
 
@@ -16,7 +16,7 @@ Panduan deploy ke VPS produksi yang memakai **Caddy** dan folder project di `/ho
 
 ## 1. Persiapan server (sekali saja)
 
-Butuh: Node 22 LTS, pnpm `10.34.9`, PM2, Caddy, git.
+Butuh: Node 22 (v22.23.2 ke atas; engine strict dimatikan di `.npmrc`), pnpm `10.34.9`, PM2, Caddy, git.
 
 ```bash
 node -v
@@ -33,8 +33,8 @@ Clone repo ke folder user `admin`:
 
 ```bash
 cd /home/admin
-git clone https://github.com/Bqss/WAJOM-LP.git newwajom
-cd /home/admin/newwajom
+git clone https://github.com/Bqss/WAJOM-LP.git WAJOM-LP
+cd /home/admin/WAJOM-LP
 ```
 
 > **Penting sebelum deploy pertama:** saat panduan ini dibuat, `apps/` di repo lokal masih belum di-commit (`git status` menunjukkan `?? apps/`) dan `src/` lama sudah dihapus. Commit dan push dulu semua perubahan ke branch `master`, karena workflow server menjalankan `git pull origin master`.
@@ -45,7 +45,7 @@ cd /home/admin/newwajom
 File `.env` tidak masuk git. Buat di server dari contoh:
 
 ```bash
-cd /home/admin/newwajom
+cd /home/admin/WAJOM-LP
 cp apps/landing/.env.example apps/landing/.env
 cp apps/blog/.env.example apps/blog/.env
 nano apps/landing/.env
@@ -82,7 +82,7 @@ PUBLIC_PORTAL_URL=https://portal.wajom.co
 ## 3. Build dan jalankan landing
 
 ```bash
-cd /home/admin/newwajom
+cd /home/admin/WAJOM-LP
 npx --yes pnpm@10.34.9 install --frozen-lockfile
 npx --yes pnpm@10.34.9 --filter @wajom/landing build
 npx --yes pnpm@10.34.9 --filter @wajom/blog build
@@ -115,7 +115,7 @@ wajom.co, www.wajom.co {
 
 blog.wajom.co {
 	encode zstd gzip
-	root * /home/admin/newwajom/apps/blog/dist
+	root * /home/admin/WAJOM-LP/apps/blog/dist
 	try_files {path} {path}/ {path}.html {path}/index.html =404
 	file_server
 }
@@ -133,22 +133,22 @@ Firewall: cukup buka 80 dan 443. Port 3001 tidak perlu dibuka.
 
 ### Izin folder untuk user `caddy`
 
-Caddy berjalan sebagai user `caddy`, jadi dia harus bisa membaca `/home/admin/newwajom/apps/blog/dist` dan melewati folder induknya. Tes:
+Caddy berjalan sebagai user `caddy`, jadi dia harus bisa membaca `/home/admin/WAJOM-LP/apps/blog/dist` dan melewati folder induknya. Tes:
 
 ```bash
-sudo -u caddy test -r /home/admin/newwajom/apps/blog/dist/index.html && echo "OK bisa dibaca Caddy"
+sudo -u caddy test -r /home/admin/WAJOM-LP/apps/blog/dist/index.html && echo "OK bisa dibaca Caddy"
 ```
 
 Kalau gagal:
 
 ```bash
 # Opsi 1: beri izin travesal pada folder home dan isi repo
-sudo chmod o+x /home/admin /home/admin/newwajom /home/admin/newwajom/apps /home/admin/newwajom/apps/blog
-sudo chmod -R o+rX /home/admin/newwajom/apps/blog/dist
+sudo chmod o+x /home/admin /home/admin/WAJOM-LP /home/admin/WAJOM-LP/apps /home/admin/WAJOM-LP/apps/blog
+sudo chmod -R o+rX /home/admin/WAJOM-LP/apps/blog/dist
 
 # Opsi 2: ACL (lebih rapi)
 sudo setfacl -m u:caddy:x /home/admin
-sudo setfacl -R -m u:caddy:rX /home/admin/newwajom/apps/blog/dist
+sudo setfacl -R -m u:caddy:rX /home/admin/WAJOM-LP/apps/blog/dist
 ```
 
 Kalau folder project berada di luar `/home/admin`, sesuaikan path di Caddyfile dan perintah izin di atas.
@@ -174,7 +174,7 @@ Secret yang harus ada di repo GitHub (**Settings → Secrets and variables → A
 | `VPS_USER` | `admin` |
 | `VPS_PORT` | port SSH |
 | `VPS_SSH_KEY` | private key SSH |
-| `APP_DIR` | `/home/admin/newwajom` |
+| `APP_DIR` | `/home/admin/WAJOM-LP` |
 | `PM2_APP_NAME` | `wajom-landing` |
 
 Blog ikut ter-update otomatis karena hasil build-nya ada di folder yang sama dengan `root` Caddy.
@@ -182,7 +182,7 @@ Blog ikut ter-update otomatis karena hasil build-nya ada di folder yang sama den
 ### Manual di server
 
 ```bash
-cd /home/admin/newwajom
+cd /home/admin/WAJOM-LP
 git pull origin master
 npx --yes pnpm@10.34.9 install --frozen-lockfile
 npx --yes pnpm@10.34.9 --filter @wajom/landing build
@@ -245,9 +245,9 @@ Landing membutuhkan API di `https://portal.wajom.co`. Setelah perubahan terakhir
 | `wajom.co` 502 | `pm2 status`, `pm2 logs wajom-landing`, `curl -I http://127.0.0.1:3001`; pastikan `PORT` di env/ecosystem sama dengan `reverse_proxy` Caddy dan `HOST=127.0.0.1` (atau `0.0.0.0`). |
 | `blog.wajom.co` 502 | Caddy masih `reverse_proxy` ke port. Ganti blok blog ke `root` + `file_server` seperti di atas. |
 | Blog 403 / blank | Izin baca user `caddy`: cek `sudo -u caddy test -r .../apps/blog/dist/index.html`, lalu jalankan perbaikan izin di bagian 4. |
-| Blog 404 di artikel | `root` harus ke `/home/admin/newwajom/apps/blog/dist` dan ada `try_files {path} {path}/ {path}.html {path}/index.html =404`. |
+| Blog 404 di artikel | `root` harus ke `/home/admin/WAJOM-LP/apps/blog/dist` dan ada `try_files {path} {path}/ {path}.html {path}/index.html =404`. |
 | Env tidak berubah | `pm2 delete <nama>` lalu `pm2 start ecosystem.config.cjs`, bukan `pm2 restart`. |
 | Tracking Meta mati | `META_CAPI_ACCESS_TOKEN` dan `META_CAPI_ENABLED` harus terbaca saat PM2 start; cek `pm2 env <id>` atau log server. |
 | Checkout gagal / API error | Cek `PUBLIC_API_BASE_URL=https://portal.wajom.co`, log PM2 landing, dan log portal `wajom`. |
-| Deploy Actions gagal di `git pull` | Pastikan `apps/` sudah ter-commit dan push ke `master`, dan secret `APP_DIR` = `/home/admin/newwajom`. |
+| Deploy Actions gagal di `git pull` | Pastikan `apps/` sudah ter-commit dan push ke `master`, dan secret `APP_DIR` = `/home/admin/WAJOM-LP`. |
 | Caddy tidak terbitkan HTTPS | Cek `sudo journalctl -u caddy -n 50`, pastikan DNS mengarah ke VPS dan port 80/443 terbuka. |

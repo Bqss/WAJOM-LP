@@ -12,7 +12,7 @@ apps/
 
 ## Prasyarat
 
-- Node.js >= 22.23.4
+- Node.js 22+ (server saat ini v22.23.2 sudah cukup)
 - pnpm >= 10 (`corepack enable` atau install pnpm 10)
 
 ## Menjalankan

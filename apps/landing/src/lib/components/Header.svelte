@@ -267,10 +267,10 @@
 	.mark:hover svg { rotate: -12deg; }
 
 	.links { position: relative; display: flex; margin-inline: auto; }
-	.links > i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 22px 22px 22px 0; background: #fff; opacity: 0; }
+	.links > i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: #fff; opacity: 0; }
 	.links > i.on { opacity: 1; }
 	.gliding > i { transition: translate 0.45s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.35s var(--ease-out), opacity 0.2s ease; }
-	.links > :is(a, button) { position: relative; padding: 10px 15px; border-radius: 22px 22px 22px 0; font-weight: 600; font-size: 1rem; line-height: 1.5; white-space: nowrap; transition: color 0.2s ease; }
+	.links > :is(a, button) { position: relative; padding: 10px 15px; border-radius: 999px; font-weight: 600; font-size: 1rem; line-height: 1.5; white-space: nowrap; transition: color 0.2s ease; }
 	.links > .lit { color: #0c5f48; }
 	.links > [aria-current]:not(.lit) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
@@ -322,10 +322,10 @@
 		.open .bar { box-shadow: none; }
 		.open .sheet { clip-path: circle(150vmax at calc(100% - var(--gut) - var(--bar-r)) calc(var(--bar-top) + var(--bar-r))); visibility: visible; transition: clip-path 0.65s cubic-bezier(0.6, 0, 0.3, 1); }
 		.sheet nav { position: relative; display: grid; justify-items: start; gap: 4px; }
-		.sheet nav > a { position: relative; z-index: 1; padding: 11px 20px; margin-left: -20px; border-radius: 28px 28px 28px 0; font: 700 1.625rem/1.25 var(--serif); letter-spacing: -0.03em; transition: color 0.2s ease; }
+		.sheet nav > a { position: relative; z-index: 1; padding: 11px 20px; margin-left: -20px; border-radius: 999px; font: 700 1.625rem/1.25 var(--serif); letter-spacing: -0.03em; transition: color 0.2s ease; }
 		.sheet nav > a[aria-current] { margin-left: 0; }
 		.sheet nav > a.lit { color: #0c5f48; }
-		.sheet-bubble { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 28px 28px 28px 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+		.sheet-bubble { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 999px; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
 		.sheet-bubble.on { opacity: 1; }
 		.sheet-bubble.gliding { transition: translate 0.45s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.35s var(--ease-out), height 0.35s var(--ease-out), opacity 0.2s ease; }
 		.sheet nav > :not(.sheet-bubble) { opacity: 0; translate: 0 18px; }
